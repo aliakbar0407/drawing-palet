@@ -137,7 +137,7 @@ label.wide{grid-column:1/-1}
 <li><b>Jarak</b>: kosong = rata. Isi angka untuk jarak tetap.</li>
 <li><b>Rapat</b>: papan menempel tanpa celah (berpasangan, di pinggir, atau di tengah).</li>
 <li><b>Kuping</b>: balok dipasang masuk sekian cm dari ujung papan.</li>
-<li><b>Coak</b> dan <b>coak profil (alur tali)</b>: ada di tab Balok.</li>
+<li><b>Coak</b>, <b>coak profil (alur tali)</b>, dan <b>lubang tali atas balok</b>: ada di tab Balok. Lubang tali dibuat di atas balok, di bawah papan atas, memotong lebar balok (searah papan atas). Atur jumlah, ukuran, dan jarak.</li>
 <li><b>Balok dadu</b>: pilih "Blok dadu (grid)". Penempatan bisa <b>pinggir</b>, <b>tengah</b>, atau nomor blok. Pilih orientasi <b>Menyilang</b> untuk balok yang melintang.</li>
 <li><b>Papan kunci</b>: aktifkan di tab Papan kunci. Ditaruh di antara papan bawah, sejajar baris/kolom balok. Penempatan <b>pinggir</b> = baris pinggir saja; kosongkan untuk semua baris.</li>
 <li><b>3D</b>: geser gambar dengan jari (atau pakai tombol panah, Atas, Bawah, Depan, Samping) untuk memutar palet. Centang atau hilangkan <b>Tampilkan paku</b>. Ketuk gambar atau tombol <b>Hasil</b> untuk melihat ukuran dan keterangan.</li>
@@ -156,7 +156,7 @@ function fixS(){const F=fresh();Object.keys(F.L).forEach(k=>{if(!S.L[k])S.L[k]=F
 const fresh=()=>({cust:'PT. CONTOH',A:0,B:0,nailTxt:'Paku biasa 2"',mode:'2d',az:45,el:35,n3:1,notesOn:1,notes:'Menggunakan jenis kayu Keras / Rimba campur\nPallet Planer 4 sisi tidak berserabut\nPallet Bersih dari kulit kayu dan Jamur\nPallet tidak ada lubang serangga (dempul rapi selaras dngn warna kayu)\nKekeringan kayu / Kadar Air 20 %\nPallet presisi, potongan kayu rapi\nPallet sesuai Speksifikasi atau Drawing',ttd:{on:1,lok:'Sidoarjo',tgl:'',p:[{h:'Dibuat oleh',n:'',j:'Marketing'},{h:'Diperiksa oleh',n:'',j:'Koordinator'},{h:'Mengetahui,',n:'Dedy.S',j:'Kacab'}]},L:{
  bawah:{on:1,along:'X',gaps:'',grp:1,nail:2,nailE:2,items:[IT('2x10x110',3,{color:'#e6c08f'})]},
  kunci:{on:0,along:'apit',gaps:'',grp:1,nail:2,nailE:2,nset:1,kfollow:1,items:[IT('2x10x80',3,{color:'#b08a55'})]},
- balok:{on:1,along:'Y',gaps:'',grp:1,kup:0,gv:0,gw:2,gd:1.5,gfollow:1,galong:'apit',items:[IT('5x10x110',3,{color:'#6b4f2a'})],bm:'long',nx:3,ny:3,gdir:'kolom',gy:'',ord:'wtl',coak:'',cw:20,ch:5},
+ balok:{on:1,along:'Y',gaps:'',grp:1,kup:0,gv:0,gw:2,gd:1.5,gfollow:1,galong:'apit',tn:0,tw:3,th:1.5,tgap:0,tpos:'',items:[IT('5x10x110',3,{color:'#6b4f2a'})],bm:'long',nx:3,ny:3,gdir:'kolom',gy:'',ord:'wtl',coak:'',cw:20,ch:5},
  apit:{on:0,along:'Y',gaps:'',grp:1,nail:0,nailE:0,items:[IT('2x10x110',3,{color:'#8b6a2f'})]},
  atas:{on:1,along:'X',gaps:'',grp:1,nail:2,nailE:2,items:[IT('2x10x110',11)]}}});
 let S=fresh();try{const j=localStorage.getItem('palet-S2');if(j){S=Object.assign(fresh(),JSON.parse(j));if(S.notes==='Pallet Planer 4 sisi tidak berserabut\nPallet Bersih dari kulit kayu dan Jamur\nPallet tidak ada lubang serangga (dempul rapi selaras dngn warna kayu)\nKekeringan kayu / Kadar Air 20 %\nPallet Presisi, potongan dan paku lurus\nPallet sesuai Speksifikasi atau Drawing')S.notes=fresh().notes;if(S.ttd&&S.ttd.p){if(S.ttd.p[0]&&S.ttd.p[0].n=='Setioto')S.ttd.p[0].n='';if(S.ttd.p[1]&&S.ttd.p[1].n=='Samsudin')S.ttd.p[1].n=''}}}catch(e){}
@@ -228,6 +228,11 @@ function model(){const wr=[],bx=[],dd={},zz={};let z=0;
  return{bx,H:z,wr,dd,zz,A,B}}
 function coaks(r){const L=S.L.balok;if(r.k!='balok'||L.bm=='grid'||!String(L.coak).trim()||!(L.cw>0&&L.ch>0))return[];
  return L.coak.split(',').map(Number).filter(x=>!isNaN(x)).map(a=>({a,w:+L.cw,h:Math.min(+L.ch,r.z1-r.z0)}))}
+function holes(r){const L=S.L.balok;if(r.k!='balok'||L.bm=='grid'||!(+L.tw>0&&+L.th>0))return[];
+ const len=r.al=='Y'?r.y1-r.y0:r.x1-r.x0,w=+L.tw,hh=Math.min(+L.th,(r.z1-r.z0)*.8);
+ let ps=String(L.tpos||'').split(',').map(x=>x.trim()).filter(x=>x!=='').map(Number).filter(x=>!isNaN(x));
+ if(!ps.length){const n=Math.round(+L.tn||0);if(n<1)return[];const g=+L.tgap||0;if(g>0){const st=(len-(n*w+(n-1)*g))/2;ps=Array.from({length:n},(_,i)=>st+i*(w+g))}else ps=Array.from({length:n},(_,i)=>(i+1)*len/(n+1)-w/2)}
+ return ps.map(a=>({a:Math.max(0,Math.min(len-w,a)),w,h:hh}))}
 function arch(a,w,h){const r=Math.min(h,w/2),p=[[a,0],[a,h-r]];
  for(let i=1;i<=6;i++){const t=Math.PI-i*Math.PI/12;p.push([a+r+r*Math.cos(t),h-r+r*Math.sin(t)])}
  for(let i=0;i<=6;i++){const t=Math.PI/2-i*Math.PI/12;p.push([a+w-r+r*Math.cos(t),h-r+r*Math.sin(t)])}
@@ -239,6 +244,12 @@ function chain(sg,s,pos,hor,len){const ln=`stroke="#444" stroke-width=".7"`;let 
  [...new Set(sg.flatMap(g=>[g.a,g.b]))].forEach(t=>o+=hor?`<path d="M${t*s} ${pos-3}V${pos+3}" ${ln}/>`:`<path d="M${pos-3} ${t*s}H${pos+3}" ${ln}/>`);
  sg.forEach((g,gi)=>{const l=(g.b-g.a)*s,t=f(g.b-g.a),mid=(g.a+g.b)/2*s,sm=!hor&&l<9;if(hor?l<t.length*4.8+2:l<3)return;
   o+=`<text font-size="${sm?7:9}" fill="${g.gap?'#c0392b':'#111'}" ${hor?`x="${mid}" y="${pos+12}" text-anchor="middle"`:`x="${pos+6+(sm&&gi%2?14:0)}" y="${mid+3}"`}>${t}</text>`});return o}
+function nailPos(t0,t1,nn,hs){let fr=[[t0+1.5,t1-1.5]];
+ hs.forEach(([a,b])=>{const nf=[];fr.forEach(([x,y])=>{if(b<=x||a>=y)nf.push([x,y]);else{if(a>x)nf.push([x,a]);if(b<y)nf.push([b,y])}});fr=nf});
+ fr=fr.filter(([x,y])=>y-x>.3);if(!fr.length)fr=[[t0+1.5,t1-1.5]];
+ const cnt=fr.map(()=>0);let left=nn;if(fr.length>1&&nn>=fr.length){fr.forEach((_,i)=>{cnt[i]=1});left-=fr.length}
+ while(left>0){let bi=0,bv=-1;fr.forEach(([x,y],i)=>{const v=(y-x)/(cnt[i]+1);if(v>bv){bv=v;bi=i}});cnt[bi]++;left--}
+ const o=[];fr.forEach(([x,y],i)=>{for(let j=0;j<cnt[i];j++)o.push(x+(y-x)*(j+.5)/cnt[i])});return o}
 function nailPts(m,r){const L=S.L[r.k];if(!L||!L.on||r.k=='balok')return[];const spx=String(L.nailX||'').split(',').map(x=>parseInt(x)).filter(x=>x>0),nn=spx.includes(r.s+1)?(+L.nailXn||3):(r.s==0||r.s==r.N-1)?(+L.nailE||0):(+L.nail||0);if(!(nn>0))return[];
  if(r.k=='kunci'){const X=r.al=='X',len=X?r.x1-r.x0:r.y1-r.y0,ins=Math.min(1,len/4),o=[];
   m.bx.filter(q=>q.k=='balok').forEach(q=>{const a0=Math.max(r.x0,q.x0),a1=Math.min(r.x1,q.x1),b0=Math.max(r.y0,q.y0),b1=Math.min(r.y1,q.y1);if(a1<=a0||b1<=b0)return;const u=X?(a0+a1)/2:(b0+b1)/2;for(let j=1;j<=nn;j++){const q2=j/(nn+1);o.push(X?[u,r.y0+(r.y1-r.y0)*q2]:[r.x0+(r.x1-r.x0)*q2,u])}});
@@ -246,12 +257,14 @@ function nailPts(m,r){const L=S.L[r.k];if(!L||!L.on||r.k=='balok')return[];const
  const sup=(r.k=='atas'&&S.L.apit.on&&m.bx.some(q=>q.k=='apit'))?'apit':'balok',o=[],wide=Math.min(r.x1-r.x0,r.y1-r.y0)>30;
  m.bx.filter(q=>q.k==sup).forEach(q=>{const a0=Math.max(r.x0,q.x0),a1=Math.min(r.x1,q.x1),b0=Math.max(r.y0,q.y0),b1=Math.min(r.y1,q.y1);if(a1<=a0||b1<=b0)return;
   if(wide){const ix=Math.min(2.2,(a1-a0)/2),iy=Math.min(2.2,(b1-b0)/2);[[a0+ix,b0+iy],[a1-ix,b0+iy],[a0+ix,b1-iy],[a1-ix,b1-iy]].forEach(p=>o.push(p));return}
-  for(let j=1;j<=nn;j++){const q2=j/(nn+1);o.push(r.al=='X'?[(a0+a1)/2,r.y0+(r.y1-r.y0)*q2]:[r.x0+(r.x1-r.x0)*q2,(b0+b1)/2])}});return o}
+  const ax=r.al=='X',t0=ax?r.y0:r.x0,t1=ax?r.y1:r.x1,hs=(sup=='balok'&&q.al!=r.al)?holes(q).map(hh=>{const qs=q.al=='Y'?q.y0:q.x0;return[qs+hh.a-.8,qs+hh.a+hh.w+.8]}).filter(([a,b])=>b>t0&&a<t1):[];
+  const ts=hs.length?nailPos(t0,t1,nn,hs):Array.from({length:nn},(_,j)=>t0+(t1-t0)*(j+1)/(nn+1));
+  ts.forEach(t=>o.push(ax?[(a0+a1)/2,t]:[t,(b0+b1)/2]))});return o}
 function nails(m,k,s){let o='';m.bx.filter(r=>r.k==k).forEach(r=>nailPts(m,r).forEach(p=>o+=`<circle cx="${p[0]}" cy="${p[1]}" r="${1.3/s}" fill="#222"/>`));return o}
 function view(T,m,ox,oy,bw,bh){const{A,B}=m,H=m.H;
  const mp={top:r=>[r.x0,r.x1,r.y0,r.y1],bottom:r=>[r.x0,r.x1,r.y0,r.y1],front:r=>[r.x0,r.x1,H-r.z1,H-r.z0],side:r=>[r.y0,r.y1,H-r.z1,H-r.z0]};
  const U=T=='side'?B:A,V=(T=='top'||T=='bottom')?B:H;if(!(U>0&&V>0))return'';
- const b0c=m.bx.find(r=>r.k=='balok'),hasC=!!(b0c&&coaks(b0c).length&&((T=='side'&&b0c.al=='Y')||(T=='front'&&b0c.al!='Y'))),s=Math.min((bw-80)/U,(bh-46-(hasC?26:0))/V);let o=`<g transform="translate(${ox+(bw-80-U*s)/2},${oy})">`;
+ const b0c=m.bx.find(r=>r.k=='balok'),vis=!!(b0c&&((T=='side'&&b0c.al=='Y')||(T=='front'&&b0c.al!='Y'))),hasC=!!(vis&&coaks(b0c).length),hasH=!!(vis&&holes(b0c).length),s=Math.min((bw-80)/U,(bh-46-(hasC?26:0)-(hasH?26:0))/V);let o=`<g transform="translate(${ox+(bw-80-U*s)/2},${oy})">`;
  const cyz=r=>T=='front'?r.y0+r.y1:T=='side'?r.x0+r.x1:0,rs=[...m.bx].sort((a,b)=>a.z0-b.z0||cyz(a)-cyz(b));if(T=='bottom')rs.reverse();
  const gr=GR();
  rs.forEach(r=>{const[a,b,c,d]=mp[T](r);o+=`<rect x="${a*s}" y="${c*s}" width="${(b-a)*s}" height="${(d-c)*s}" fill="${r.c}" stroke="#222" stroke-width=".7"/>`;
@@ -266,6 +279,12 @@ function view(T,m,ox,oy,bw,bh){const{A,B}=m,H=m.H;
   const seg=(a,b,t)=>`<path d="M${a*s} ${yl-3}V${yl+3}M${a*s} ${yl}H${b*s}M${b*s} ${yl-3}V${yl+3}" ${ln}/><text x="${(a+b)/2*s}" y="${yl+11}" font-size="8.5" text-anchor="middle" fill="#111">${f(t)}</text>`;
   o+=`<path d="M${st*s} ${yb}V${yl}M${u0*s} ${yb}V${yl}M${(u0+q.w)*s} ${yb}V${yl}" ${ex}/>`+(q.a>0?seg(st,u0,q.a):'')+seg(u0,u0+q.w,q.w);
   const hx=(u0+q.w*.25)*s,ht=(H-b0c.z0-q.h)*s;o+=`<path d="M${hx} ${yb}V${ht}M${hx-3} ${ht}H${hx+3}" ${ln}/><text x="${hx+4}" y="${(yb+ht)/2+3}" font-size="8.5" fill="#111">${f(q.h)}</text>`});
+ m.bx.forEach(r=>holes(r).forEach(q=>{const Y=r.al=='Y',u=q.a+(Y?r.y0:r.x0);if((T=='side'&&Y)||(T=='front'&&!Y))o+=`<rect x="${u*s}" y="${(H-r.z1)*s}" width="${q.w*s}" height="${q.h*s}" fill="#fff" stroke="#222" stroke-width=".6"/>`}));
+ if(hasH){const hs=holes(b0c).sort((a,b)=>a.a-b.a),st=b0c.al=='Y'?b0c.y0:b0c.x0,en=b0c.al=='Y'?b0c.y1:b0c.x1,yl=V*s+60+(hasC?24:0),ln='stroke="#444" stroke-width=".7"',ex='stroke="#999" stroke-width=".6" stroke-dasharray="2 2"',yt=(H-b0c.z1)*s;
+  const sg2=(a,b,t)=>`<path d="M${a*s} ${yl-3}V${yl+3}M${a*s} ${yl}H${b*s}M${b*s} ${yl-3}V${yl+3}" ${ln}/><text x="${(a+b)/2*s}" y="${yl+11}" font-size="8.5" text-anchor="middle" fill="#111">${f(t)}</text>`;
+  let cur=st;hs.forEach(q=>{const u0=st+q.a;o+=`<path d="M${u0*s} ${yt+q.h*s}V${yl}M${(u0+q.w)*s} ${yt+q.h*s}V${yl}" ${ex}/>`+(u0-cur>.05?sg2(cur,u0,u0-cur):'')+sg2(u0,u0+q.w,q.w);cur=u0+q.w});
+  if(en-cur>.05)o+=sg2(cur,en,en-cur);
+  o+=`<text x="${st*s}" y="${yl-7}" font-size="8.5" fill="#111">Lubang tali ${f(hs[0].w)} x ${f(hs[0].h)} cm</text>`}
  if(T=='top'||T=='bottom')o+=`<g transform="scale(${s})">${T=='top'?nails(m,'atas',s):nails(m,'bawah',s)+nails(m,'kunci',s)}</g>`;
  const PT=['atas','apit','balok','bawah','kunci'],PB=['bawah','balok','kunci','apit','atas'];
  const stack=ORD.filter(k=>k!='kunci'&&m.zz[k][1]>m.zz[k][0]).map(k=>({a:H-m.zz[k][1],b:H-m.zz[k][0],gap:0}));
@@ -291,11 +310,11 @@ function iso(m,ox0,oy0,bw,bh,op){op=op||{};const{A,B}=m,H=m.H;if(!(H>0))return''
  const P=(x,y,z)=>{const[a,b]=pr(x,y,z);return(ox+a*s).toFixed(1)+','+(oy+b*s).toFixed(1)};
  const ord=paintOrder(m.bx,d);
  const lg=[.35,.55,sP<0?-.75:.75],ll=Math.hypot(...lg);let o='';
- ord.forEach(bi=>{const r=m.bx[bi],Y=r.al=='Y',len=Y?r.y1-r.y0:r.x1-r.x0,gr=r.k=='balok'?GR():null,cos=coaks(r).sort((a,b)=>a.a-b.a);
+ ord.forEach(bi=>{const r=m.bx[bi],Y=r.al=='Y',len=Y?r.y1-r.y0:r.x1-r.x0,gr=r.k=='balok'?GR():null,cos=coaks(r).sort((a,b)=>a.a-b.a),hls=holes(r).sort((a,b)=>a.a-b.a);
   const mkF=()=>{const F=[];F.add=(pts,nw,cap)=>{if(nw[0]*d[0]+nw[1]*d[1]+nw[2]*d[2]>1e-6){const c=pts.reduce((a,p)=>[a[0]+p[0],a[1]+p[1],a[2]+p[2]],[0,0,0]).map(v=>v/pts.length);F.push({pts,nw,cap,k:c[0]*d[0]+c[1]*d[1]+c[2]*d[2]})}};return F};
   const flush=F=>F.sort((a,b)=>(a.cap?1:0)-(b.cap?1:0)||a.k-b.k).forEach(fc=>{const nl=Math.hypot(...fc.nw)||1,dt=Math.max(0,(fc.nw[0]*lg[0]+fc.nw[1]*lg[1]+fc.nw[2]*lg[2])/nl/ll);
    o+=`<polygon points="${fc.pts.map(p=>P(...p)).join(' ')}" fill="${sh(r.c,.52+.48*dt)}" stroke="${sh(r.c,.38)}" stroke-width=".5" stroke-linejoin="round"/>`});
-  const prism=(wa,wb,zl,zh)=>{let pf=[[0,zl]];cos.forEach(c=>arch(c.a,c.w,c.h).forEach(p=>pf.push([p[0],Math.min(Math.max(p[1],zl),zh)])));pf.push([len,zl],[len,zh],[0,zh]);
+  const prism=(wa,wb,zl,zh)=>{let pf=[[0,zl]];cos.forEach(c=>arch(c.a,c.w,c.h).forEach(p=>pf.push([p[0],Math.min(Math.max(p[1],zl),zh)])));pf.push([len,zl],[len,zh]);if(Math.abs(zh-(r.z1-r.z0))<1e-6)hls.slice().reverse().forEach(c=>pf.push([c.a+c.w,zh],[c.a+c.w,Math.max(zl,zh-c.h)],[c.a,Math.max(zl,zh-c.h)],[c.a,zh]));pf.push([0,zh]);
    const W=(u,z,w)=>Y?[w,r.y0+u,r.z0+z]:[r.x0+u,w,r.z0+z],F=mkF();
    F.add(pf.map(p=>W(p[0],p[1],wb)),Y?[1,0,0]:[0,1,0],1);F.add(pf.map(p=>W(p[0],p[1],wa)),Y?[-1,0,0]:[0,-1,0],1);
    pf.forEach((p,i)=>{const e=pf[(i+1)%pf.length],du=e[0]-p[0],dz=e[1]-p[1],nu=dz,nz=-du;
@@ -308,7 +327,7 @@ function iso(m,ox0,oy0,bw,bh,op){op=op||{};const{A,B}=m,H=m.H;if(!(H>0))return''
    flush(F)};
   const wa0=Y?r.x0:r.y0,wb0=Y?r.x1:r.y1,t=r.z1-r.z0;
   if(gr){const wd=wb0-wa0,g=Math.min(gr.w,wd*.9),dp=Math.min(gr.d,t*.9),l=(wd-g)/2;
-   if(!cos.length)xprism([[wa0,0],[wa0+l,0],[wa0+l,dp],[wa0+l+g,dp],[wa0+l+g,0],[wb0,0],[wb0,t],[wa0,t]]);
+   if(!cos.length&&!hls.length)xprism([[wa0,0],[wa0+l,0],[wa0+l,dp],[wa0+l+g,dp],[wa0+l+g,0],[wb0,0],[wb0,t],[wa0,t]]);
    else{const bridge=()=>prism(wa0,wb0,dp,t),legs=()=>{prism(wa0,wa0+l,0,dp);prism(wb0-l,wb0,0,dp)};if(sP<0){bridge();legs()}else{legs();bridge()}}}
   else prism(wa0,wb0,0,t);
   const nz=r.k=='atas'&&sP>0?r.z1:(r.k=='bawah'||r.k=='kunci')&&sP<0?r.z0:null;if(nz!==null&&+(S.n3??1))nailPts(m,r).forEach(p=>{const q=P(p[0],p[1],nz).split(',');o+=`<circle cx="${q[0]}" cy="${q[1]}" r="1.5" fill="#222"/>`})
@@ -371,7 +390,7 @@ function sheet(){const m=model(),NL=[],LB={atas:'Papan atas',apit:'Papan apit',b
     ls.forEach((l,j)=>{s+=`<text x="${j?NX+13:NX}" y="${ny}" font-size="10.5">${j?'':(i+1)+'. '}${esc(l)}</text>`;ny+=13.5})})}}
  const VE=(S.ttd&&+S.ttd.on)?925:1050,Y0=Math.max(330+dy,yy+10,ny+8),lab=(t,x,y)=>`<text x="${x}" y="${y}" font-size="16" font-weight="700">${t}</text>`,R=VE-Y0;
  let Yb=VE;
- if(S.mode=='2d'){const sw=Math.max(280/m.A,280/m.B),hasC=m.bx.some(r=>coaks(r).length),h1=Math.min(170,m.H*sw+46+(hasC?26:0)+4),y2=Y0+h1+34,bh2=VE-y2-10,sT=Math.min(280/m.A,(bh2-46)/m.B);Yb=y2+10+m.B*sT+46;
+ if(S.mode=='2d'){const sw=Math.max(280/m.A,280/m.B),hasC=m.bx.some(r=>coaks(r).length),hasH=m.bx.some(r=>holes(r).length),h1=Math.min(170,m.H*sw+46+(hasC?26:0)+(hasH?26:0)+4),y2=Y0+h1+34,bh2=VE-y2-10,sT=Math.min(280/m.A,(bh2-46)/m.B);Yb=y2+10+m.B*sT+46;
   s+=lab('TAMPAK DEPAN',40,Y0)+lab('TAMPAK SAMPING',420,Y0)+view('front',m,40,Y0+10,360,h1)+view('side',m,420,Y0+10,360,h1)+lab('TAMPAK ATAS',40,y2)+lab('TAMPAK BAWAH',420,y2)+view('top',m,40,y2+10,360,bh2)+view('bottom',m,420,y2+10,360,bh2)}
  else if(S.mode=='3d'){const hM=R*.5,hS=R*.2,y2=Y0+hM+22,y3=y2+hS+26;
   s+=lab('TAMPAK 3D',40,Y0)+iso(m,40,Y0+8,720,hM,{call:1})+lab('TAMPAK DEPAN',40,y2)+lab('TAMPAK SAMPING',420,y2)+iso(m,40,y2+6,350,hS,{az:0,el:16,dims:false})+iso(m,420,y2+6,350,hS,{az:90,el:34,dims:false})+lab('TAMPAK BAWAH',40,y3)+iso(m,40,y3+6,720,hS,{az:135,el:-35,dims:false})}
@@ -404,7 +423,7 @@ function rot(da,de){S.az=((S.az+da)%360+360)%360;S.el=clmp(S.el+de,-85,85);draw(
 function view3(n){Object.assign(S,{atas:{el:85},bawah:{el:-85},depan:{az:0,el:12},samping:{az:90,el:12},awal:{az:45,el:35}}[n]);draw()}
 function togglePv(){FULLV=!FULLV;document.querySelector('.tornwrap').classList.toggle('full',FULLV);draw()}
 function setMode(k){S.mode=k;ui()}
-function umum(){return `<div class="card"><h2>Palet</h2><div class="grid">${SEL('Contoh','onchange="preset(this.value)"','',[['','Pilih contoh…'],['p1','Papan atas 2 ukuran'],['p2','Papan atas 3 ukuran'],['dadu','Balok dadu (pinggir panjang)'],['dadu2','Balok dadu sama panjang'],['coak','Palet coak'],['rapat1','Papan atas pinggir rapat 2 pcs'],['rapat2','Papan atas berpasangan (10 pcs)'],['kuping','Palet kupingan'],['profil','Balok coak profil (alur tali)'],['dadu3','Dadu + papan kunci'],['apit2','Dadu apit rapat + balok bersilang + 4 papan kunci'],['apit3','Dadu apit rapat + 6 papan kunci'],['ply1','Plywood + apit + balok + papan bawah'],['ply2','Plywood + balok saja'],['reset','Reset']])}${I('Pelanggan','data-p="cust"',S.cust,'type=text')}${I('Lebar palet X (kosong = otomatis)','data-p="A"',S.A||'','type=number step=any placeholder="otomatis"')}${I('Panjang palet Y (kosong = otomatis)','data-p="B"',S.B||'','type=number step=any placeholder="otomatis"')}${I('Jenis paku','data-p="nailTxt"',S.nailTxt,'type=text')}</div><small>Ukuran palet dihitung otomatis dari panjang papan dan balok, jadi ukuran berapa pun bisa digambar dengan skala yang sama. Isi lebar/panjang hanya jika ingin menimpa.</small></div>`}
+function umum(){return `<div class="card"><h2>Palet</h2><div class="grid">${SEL('Contoh','onchange="preset(this.value)"','',[['','Pilih contoh…'],['p1','Papan atas 2 ukuran'],['p2','Papan atas 3 ukuran'],['dadu','Balok dadu (pinggir panjang)'],['dadu2','Balok dadu sama panjang'],['coak','Palet coak'],['rapat1','Papan atas pinggir rapat 2 pcs'],['rapat2','Papan atas berpasangan (10 pcs)'],['kuping','Palet kupingan'],['profil','Balok coak profil (alur tali)'],['tali','Balok panjang + lubang tali atas'],['dadu3','Dadu + papan kunci'],['apit2','Dadu apit rapat + balok bersilang + 4 papan kunci'],['apit3','Dadu apit rapat + 6 papan kunci'],['ply1','Plywood + apit + balok + papan bawah'],['ply2','Plywood + balok saja'],['reset','Reset']])}${I('Pelanggan','data-p="cust"',S.cust,'type=text')}${I('Lebar palet X (kosong = otomatis)','data-p="A"',S.A||'','type=number step=any placeholder="otomatis"')}${I('Panjang palet Y (kosong = otomatis)','data-p="B"',S.B||'','type=number step=any placeholder="otomatis"')}${I('Jenis paku','data-p="nailTxt"',S.nailTxt,'type=text')}</div><small>Ukuran palet dihitung otomatis dari panjang papan dan balok, jadi ukuran berapa pun bisa digambar dengan skala yang sama. Isi lebar/panjang hanya jika ingin menimpa.</small></div>`}
 function layerCard(k){const L=S.L[k],a=`data-l="${k}"`,A=x=>`${a} data-k="${x}"`,bal=k=='balok',grid=bal&&L.bm=='grid';
  return `<div class="card"><label class="ck"><input type="checkbox" ${A('on')} ${L.on?'checked':''}><b>${NM[k]}</b></label>
  ${L.items.map((it,i)=>{const b=`${a} data-i="${i}"`,B=x=>`${b} data-k="${x}"`;
@@ -419,7 +438,7 @@ function layerCard(k){const L=S.L[k],a=`data-l="${k}"`,A=x=>`${a} data-k="${x}"`
  ${I('Kuping / inset dari ujung (cm)',A('kup'),L.kup||0)}
  ${I('Nama di keterangan (opsional)',A('lbl'),L.lbl||'','type=text placeholder="mis. Plywood"')}
  ${bal?'':I('Paku papan pinggir (titik)',A('nailE'),L.nailE)+I('Paku papan lain (titik)',A('nail'),L.nail)+I('Paku khusus: nomor papan (mis. 1,2 atau 1,5,7)',A('nailX'),L.nailX||'','type=text')+I('Paku khusus: jumlah titik',A('nailXn'),L.nailXn??3)}
- ${bal?SEL('Mode balok',A('bm'),L.bm,[['long','Memanjang'],['grid','Blok dadu (grid)']])+SEL('Urutan angka',A('ord'),L.ord,[['wtl','lebar x tinggi x panjang'],['twl','tinggi x lebar x panjang']])+(grid?SEL('Ikuti papan apit',A('gfollow'),+(L.gfollow??1),[[1,'Ya (posisi & jumlah ikut apit)'],[0,'Tidak (atur manual)']])+SEL('Arah panjang balok',A('galong'),L.galong||'apit',[['apit','Searah papan apit'],['X','Searah X'],['Y','Searah Y']])+I('Jumlah kolom X (jika manual)',A('nx'),L.nx)+I('Jumlah baris Y (jika manual)',A('ny'),L.ny)+SEL('Penomoran / arah pinggir',A('gdir'),L.gdir,[['kolom','Per kolom (X)'],['baris','Per baris (Y)']])+I('Jarak antar baris Y (cm)',A('gy'),L.gy,'type=text'):I('Coak: posisi awal (cm)',A('coak'),L.coak,'type=text placeholder="20,82"')+I('Coak: lebar',A('cw'),L.cw)+I('Coak: tinggi',A('ch'),L.ch)+SEL('Coak profil (alur tali)',A('gv'),+L.gv||0,[[0,'Tidak'],[1,'Ada']])+I('Alur tali: lebar (cm)',A('gw'),L.gw??2)+I('Alur tali: dalam (cm)',A('gd'),L.gd??1.5)):''}
+ ${bal?SEL('Mode balok',A('bm'),L.bm,[['long','Memanjang'],['grid','Blok dadu (grid)']])+SEL('Urutan angka',A('ord'),L.ord,[['wtl','lebar x tinggi x panjang'],['twl','tinggi x lebar x panjang']])+(grid?SEL('Ikuti papan apit',A('gfollow'),+(L.gfollow??1),[[1,'Ya (posisi & jumlah ikut apit)'],[0,'Tidak (atur manual)']])+SEL('Arah panjang balok',A('galong'),L.galong||'apit',[['apit','Searah papan apit'],['X','Searah X'],['Y','Searah Y']])+I('Jumlah kolom X (jika manual)',A('nx'),L.nx)+I('Jumlah baris Y (jika manual)',A('ny'),L.ny)+SEL('Penomoran / arah pinggir',A('gdir'),L.gdir,[['kolom','Per kolom (X)'],['baris','Per baris (Y)']])+I('Jarak antar baris Y (cm)',A('gy'),L.gy,'type=text'):I('Coak: posisi awal (cm)',A('coak'),L.coak,'type=text placeholder="20,82"')+I('Coak: lebar',A('cw'),L.cw)+I('Coak: tinggi',A('ch'),L.ch)+I('Lubang tali atas balok: jumlah (0 = tidak ada)',A('tn'),L.tn||0)+I('Lubang: lebar (cm)',A('tw'),L.tw??3)+I('Lubang: tinggi/dalam (cm)',A('th'),L.th??1.5)+I('Lubang: jarak antar lubang (cm, kosong = rata)',A('tgap'),L.tgap||'')+I('Lubang: posisi awal manual (cm, koma)',A('tpos'),L.tpos||'','type=text placeholder="mis. 20,50,80"')+SEL('Coak profil (alur tali)',A('gv'),+L.gv||0,[[0,'Tidak'],[1,'Ada']])+I('Alur tali: lebar (cm)',A('gw'),L.gw??2)+I('Alur tali: dalam (cm)',A('gd'),L.gd??1.5)):''}
  </div><small>Blok dadu: qty bisa diubah bebas; kosongkan Penempatan untuk mengisi berurutan, atau isi pinggir / tengah / nomor blok (urut per kolom atau baris); blok yang tidak terisi dikosongkan. Rapat: papan menempel tanpa celah (mis. 2 = berpasangan; pinggir = di kedua ujung; tengah = di tengah). Kuping: balok/papan dipasang masuk sekian cm dari ujung. Penempatan: nomor urut papan dari tepi X/Y awal.</small></details></div>`}
 function ttdCard(){const T=S.ttd;return `<div class="card"><label class="ck"><input type="checkbox" data-p="notesOn" ${+S.notesOn?'checked':''}><b>Catatan</b></label><div class="grid"><label class="wide">Satu baris = satu poin (nomor otomatis). Tampil di kanan keterangan palet.<textarea rows="8" data-p="notes">${esc(S.notes)}</textarea></label></div></div>
 <div class="card"><label class="ck"><input type="checkbox" data-t="on" ${+T.on?'checked':''}><b>Tanda tangan</b></label><div class="grid">${I('Lokasi','data-t="lok"',T.lok,'type=text')}${I('Tanggal (kosong = hari ini)','data-t="tgl"',T.tgl,'type=date')}</div>${T.p.map((q,i)=>`<div class="grid it">${I('Judul '+(i+1),`data-tp="${i}" data-k="h"`,q.h,'type=text')}${I('Nama',`data-tp="${i}" data-k="n"`,q.n,'type=text')}${I('Jabatan',`data-tp="${i}" data-k="j"`,q.j,'type=text')}</div>`).join('')}<small>Kosongkan judul, nama, dan jabatan untuk menyembunyikan satu kolom. Hilangkan centang untuk menyembunyikan seluruh blok tanda tangan.</small></div>`}
@@ -438,6 +457,7 @@ function preset(v){if(!v)return;S=fresh();curId=null;let L=S.L;const c=S.cust;
  if(v=='p2'){S.A=0;S.B=0;L.atas.items=[IT('2x14x120',2,{slots:'1,9',color:'#d4a017'}),IT('2x10x120',5),IT('2x8x120',2,{slots:'4,6',color:'#c9a227'})];L.balok.items[0].spec='5x10x100';L.bawah.items[0].spec='2x10x120'}
  if(v=='dadu'){S.nailTxt='Paku biasa 2.5"';L.atas.along='Y';L.atas.items=[IT('2x10x110',9)];L.apit.on=1;L.apit.along='X';L.apit.items=[IT('2x10x110',3,{color:'#8b6a2f'})];L.balok.bm='grid';L.balok.ord='twl';L.balok.items=[IT('8x10x15',6,{slots:'pinggir',color:'#6b4f2a'}),IT('8x10x10',3,{slots:'tengah',color:'#8a6a3d'})];L.bawah.along='apit';L.bawah.items=[IT('2x10x110',3,{color:'#e6c08f'})]}
  if(v=='dadu2'){S.nailTxt='Paku biasa 2.5"';L.atas.along='Y';L.atas.items=[IT('2x10x110',9)];L.apit.on=1;L.apit.along='X';L.apit.items=[IT('2x10x110',3,{color:'#8b6a2f'})];L.balok.bm='grid';L.balok.ord='twl';L.balok.items=[IT('8x10x10',9,{color:'#6b4f2a'})];L.bawah.along='apit';L.bawah.items=[IT('2x10x110',3,{color:'#e6c08f'})]}
+ if(v=='tali'){L.balok.tn=3;L.balok.tw=3;L.balok.th=1.5}
  if(v=='dadu3'){S.nailTxt='Paku biasa 2.5"';L.atas.along='X';L.atas.items=[IT('2x10x120',8)];L.apit.on=1;L.apit.along='Y';L.apit.items=[IT('2x10x100',3,{color:'#8b6a2f'})];L.balok.bm='grid';L.balok.ord='twl';L.balok.items=[IT('8x10x13',9,{color:'#6b4f2a'})];L.bawah.along='atas';L.bawah.items=[IT('2x10x120',2,{color:'#e6c08f'})];L.kunci.on=1;L.kunci.along='apit';L.kunci.items=[IT('2x10x80',3,{color:'#b08a55'})]}
  if(v=='apit2'){S.nailTxt='Paku biasa 2.5"';L.atas.along='Y';L.atas.items=[IT('2x10x110',9)];L.apit.on=1;L.apit.along='X';L.apit.grp=2;L.apit.rm='tengah';L.apit.items=[IT('2x10x110',2,{slots:'1,4',color:'#8b6a2f'}),IT('2x8x110',2,{color:'#a07840'})];L.balok.bm='grid';L.balok.ord='twl';L.balok.gdir='baris';L.balok.items=[IT('8x10x12',6,{slots:'pinggir',color:'#6b4f2a'}),IT('8x10x16',3,{slots:'tengah',cross:1,color:'#8a6a3d'})];L.bawah.along='Y';L.bawah.items=[IT('2x10x110',3,{color:'#e6c08f'})];L.kunci.on=1;L.kunci.along='apit';L.kunci.items=[IT('2x10x40',4,{slots:'pinggir',color:'#b08a55'})]}
  if(v=='apit3'){preset('apit2');L=S.L;L.kunci.items=[IT('2x10x40',6,{color:'#b08a55'})]}
