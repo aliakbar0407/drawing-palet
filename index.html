@@ -143,11 +143,13 @@ label.wide{grid-column:1/-1}
 <li><b>3D</b>: geser gambar dengan jari (atau pakai tombol panah, Atas, Bawah, Depan, Samping) untuk memutar palet. Centang atau hilangkan <b>Tampilkan paku</b>. Ketuk gambar atau tombol <b>Hasil</b> untuk melihat ukuran dan keterangan.</li>
 <li><b>Siku besi</b>: tab Siku besi. Pilih model balok panjang (tiap ujung balok) atau balok dadu (pojok depan dan samping), lalu atur ukuran, tebal (mm), paku, dan penempatan.</li>
 <li><b>Plywood</b>: isi satu papan atas selebar palet dengan Qty 1 (lihat menu Contoh).</li>
-<li><b>Paku</b>: isi jumlah titik paku untuk papan pinggir dan papan lainnya. Untuk papan tertentu saja (misalnya papan 1,2 atau 1,5,7) isi <b>Paku khusus</b>.</li></ul>
+<li><b>Posisi paku</b>: lurus sejajar, atau miring (2 titik diagonal) dan segitiga (3 titik). <b>Paku</b>: isi jumlah titik paku untuk papan pinggir dan papan lainnya. Untuk papan tertentu saja (misalnya papan 1,2 atau 1,5,7) isi <b>Paku khusus</b>.</li></ul>
 <h3>5. Kop, catatan, tanda tangan</h3>
 <p>Tab <b>Kop surat</b>: nama, logo, alamat. Tab <b>Catatan &amp; TTD</b>: catatan, lokasi, tanggal, nama, dan jabatan. Semuanya bisa disembunyikan.</p>
 <h3>6. Pasang di HP</h3>
 <p>Buka lewat Chrome, tekan menu ⋮, lalu pilih <b>Tambahkan ke layar utama</b>. Setelah itu bisa dibuka seperti aplikasi.</p>
+<h3>7. Pertanyaan dan tambahan</h3>
+<p>Jika ada penambahan jenis palet atau ada yang perlu di tanyakan silahkan hubungi mas Ali Akbar 😁✌️</p>
 <button class="ok" style="width:100%" onclick="showHelp(0)">Mengerti</button>
 </div></div></div>
 <script>
@@ -278,7 +280,8 @@ function nailPts(m,r){const L=S.L[r.k];if(!L||!L.on||r.k=='balok')return[];const
   if(wide){const ix=Math.min(2.2,(a1-a0)/2),iy=Math.min(2.2,(b1-b0)/2);[[a0+ix,b0+iy],[a1-ix,b0+iy],[a0+ix,b1-iy],[a1-ix,b1-iy]].forEach(p=>o.push(p));return}
   const ax=r.al=='X',t0=ax?r.y0:r.x0,t1=ax?r.y1:r.x1,hs=(sup=='balok'&&q.al!=r.al)?holes(q).map(hh=>{const qs=q.al=='Y'?q.y0:q.x0;return[qs+hh.a-.8,qs+hh.a+hh.w+.8]}).filter(([a,b])=>b>t0&&a<t1):[];
   const ts=hs.length?nailPos(t0,t1,nn,hs):Array.from({length:nn},(_,j)=>t0+(t1-t0)*(j+1)/(nn+1));
-  ts.forEach(t=>o.push(ax?[(a0+a1)/2,t]:[t,(b0+b1)/2]))});return o}
+  const dz=Math.max(.3,Math.min(1.2,(ax?a1-a0:b1-b0)/2-.6)),tp=(L.npat||'lurus')=='miring';
+  ts.slice().sort((p,q)=>p-q).forEach((t,i)=>{const of=tp?(nn==3?[-dz,dz,-dz][i]:(i%2?dz:-dz)):0;o.push(ax?[(a0+a1)/2+of,t]:[t,(b0+b1)/2+of])})});return o}
 function nails(m,k,s){let o='';m.bx.filter(r=>r.k==k).forEach(r=>nailPts(m,r).forEach(p=>o+=`<circle cx="${p[0]}" cy="${p[1]}" r="${1.3/s}" fill="#222"/>`));return o}
 function view(T,m,ox,oy,bw,bh){const{A,B}=m,H=m.H;
  const mp={top:r=>[r.x0,r.x1,r.y0,r.y1],bottom:r=>[r.x0,r.x1,r.y0,r.y1],front:r=>[r.x0,r.x1,H-r.z1,H-r.z0],side:r=>[r.y0,r.y1,H-r.z1,H-r.z0]};
@@ -462,7 +465,7 @@ function layerCard(k){const L=S.L[k],a=`data-l="${k}"`,A=x=>`${a} data-k="${x}"`
  ${k=='kunci'?SEL('Posisi papan kunci',A('kfollow'),+(L.kfollow??1),[[1,'Ikuti posisi balok'],[0,'Rata / atur sendiri']]):''}
  ${I('Kuping / inset dari ujung (cm)',A('kup'),L.kup||0)}
  ${I('Nama di keterangan (opsional)',A('lbl'),L.lbl||'','type=text placeholder="mis. Plywood"')}
- ${bal?'':I('Paku papan pinggir (titik)',A('nailE'),L.nailE)+I('Paku papan lain (titik)',A('nail'),L.nail)+I('Paku khusus: nomor papan (mis. 1,2 atau 1,5,7)',A('nailX'),L.nailX||'','type=text')+I('Paku khusus: jumlah titik',A('nailXn'),L.nailXn??3)}
+ ${bal?'':I('Paku papan pinggir (titik)',A('nailE'),L.nailE)+I('Paku papan lain (titik)',A('nail'),L.nail)+I('Paku khusus: nomor papan (mis. 1,2 atau 1,5,7)',A('nailX'),L.nailX||'','type=text')+I('Paku khusus: jumlah titik',A('nailXn'),L.nailXn??3)+SEL('Posisi paku',A('npat'),L.npat||'lurus',[['lurus','Lurus sejajar'],['miring','Miring (2 titik) / segitiga (3 titik)']])}
  ${bal?SEL('Mode balok',A('bm'),L.bm,[['long','Memanjang'],['grid','Blok dadu (grid)']])+SEL('Urutan angka',A('ord'),L.ord,[['wtl','lebar x tinggi x panjang'],['twl','tinggi x lebar x panjang']])+(grid?SEL('Ikuti papan apit',A('gfollow'),+(L.gfollow??1),[[1,'Ya (posisi & jumlah ikut apit)'],[0,'Tidak (atur manual)']])+SEL('Arah panjang balok',A('galong'),L.galong||'apit',[['apit','Searah papan apit'],['X','Searah X'],['Y','Searah Y']])+I('Jumlah kolom X (jika manual)',A('nx'),L.nx)+I('Jumlah baris Y (jika manual)',A('ny'),L.ny)+SEL('Penomoran / arah pinggir',A('gdir'),L.gdir,[['kolom','Per kolom (X)'],['baris','Per baris (Y)']])+I('Jarak antar baris Y (cm)',A('gy'),L.gy,'type=text'):I('Coak: posisi awal (cm)',A('coak'),L.coak,'type=text placeholder="20,82"')+I('Coak: lebar',A('cw'),L.cw)+I('Coak: tinggi',A('ch'),L.ch)+I('Lubang tali atas balok: jumlah (0 = tidak ada)',A('tn'),L.tn||0)+I('Lubang: lebar (cm)',A('tw'),L.tw??3)+I('Lubang: tinggi/dalam (cm)',A('th'),L.th??1.5)+I('Lubang: jarak antar lubang (cm, kosong = rata)',A('tgap'),L.tgap||'')+I('Lubang: posisi awal manual (cm, koma)',A('tpos'),L.tpos||'','type=text placeholder="mis. 20,50,80"')+SEL('Coak profil (alur tali)',A('gv'),+L.gv||0,[[0,'Tidak'],[1,'Ada']])+I('Alur tali: lebar (cm)',A('gw'),L.gw??2)+I('Alur tali: dalam (cm)',A('gd'),L.gd??1.5)):''}
  </div><small>Blok dadu: qty bisa diubah bebas; kosongkan Penempatan untuk mengisi berurutan, atau isi pinggir / tengah / nomor blok (urut per kolom atau baris); blok yang tidak terisi dikosongkan. Rapat: papan menempel tanpa celah (mis. 2 = berpasangan; pinggir = di kedua ujung; tengah = di tengah). Kuping: balok/papan dipasang masuk sekian cm dari ujung. Penempatan: nomor urut papan dari tepi X/Y awal.</small></details></div>`}
 function sikuCard(){const q=S.siku,a=x=>`data-sk="${x}"`,on=q.mode&&q.mode!='0';
