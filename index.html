@@ -279,11 +279,9 @@ function nailPts(m,r){const L=S.L[r.k];if(!L||!L.on||r.k=='balok')return[];const
  m.bx.filter(q=>q.k==sup).forEach(q=>{const a0=Math.max(r.x0,q.x0),a1=Math.min(r.x1,q.x1),b0=Math.max(r.y0,q.y0),b1=Math.min(r.y1,q.y1);if(a1<=a0||b1<=b0)return;
   if(wide){const ix=Math.min(2.2,(a1-a0)/2),iy=Math.min(2.2,(b1-b0)/2);[[a0+ix,b0+iy],[a1-ix,b0+iy],[a0+ix,b1-iy],[a1-ix,b1-iy]].forEach(p=>o.push(p));return}
   const ax=r.al=='X',t0=ax?r.y0:r.x0,t1=ax?r.y1:r.x1,hs=(sup=='balok'&&q.al!=r.al)?holes(q).map(hh=>{const qs=q.al=='Y'?q.y0:q.x0;return[qs+hh.a-.8,qs+hh.a+hh.w+.8]}).filter(([a,b])=>b>t0&&a<t1):[];
-  const tc=(t0+t1)/2,uc=ax?(a0+a1)/2:(b0+b1)/2,dz=Math.max(.3,Math.min(1.2,(ax?a1-a0:b1-b0)/2-.6)),tp=(L.npat||'lurus')=='miring';
-  if(tp&&nn==3&&!hs.length){const rx=(a0+a1)/2-m.A/2,ry=(b0+b1)/2-m.B/2,ux=Math.abs(rx)>.1*m.A,s=ux?(rx<0?-1:1):(ry<0?-1:1),sp=Math.min(2.5,(t1-t0)/4),alongU=ax?ux:!ux,pts=alongU?[[tc-sp,-s*dz],[tc+sp,-s*dz],[tc,s*dz]]:[[tc-s*sp*.6,-dz],[tc-s*sp*.6,dz],[tc+s*sp*.9,0]];
-   pts.forEach(([t,u])=>o.push(ax?[uc+u,t]:[t,uc+u]))}
-  else{const ts=hs.length?nailPos(t0,t1,nn,hs):Array.from({length:nn},(_,j)=>t0+(t1-t0)*(j+1)/(nn+1));
-   ts.slice().sort((p,q)=>p-q).forEach((t,i)=>{const of=tp?(nn==3?[-dz,dz,-dz][i]:(i%2?dz:-dz)):0;o.push(ax?[uc+of,t]:[t,uc+of])})}});return o}
+  const ts=hs.length?nailPos(t0,t1,nn,hs):Array.from({length:nn},(_,j)=>t0+(t1-t0)*(j+1)/(nn+1));
+  const dz=Math.max(.3,Math.min(1.2,(ax?a1-a0:b1-b0)/2-.6)),tp=(L.npat||'lurus')=='miring';
+  ts.slice().sort((p,q)=>p-q).forEach((t,i)=>{const of=tp?(nn==3?[-dz,dz,-dz][i]:(i%2?dz:-dz)):0;o.push(ax?[(a0+a1)/2+of,t]:[t,(b0+b1)/2+of])})});return o}
 function nails(m,k,s){let o='';m.bx.filter(r=>r.k==k).forEach(r=>nailPts(m,r).forEach(p=>o+=`<circle cx="${p[0]}" cy="${p[1]}" r="${1.3/s}" fill="#222"/>`));return o}
 function view(T,m,ox,oy,bw,bh){const{A,B}=m,H=m.H;
  const mp={top:r=>[r.x0,r.x1,r.y0,r.y1],bottom:r=>[r.x0,r.x1,r.y0,r.y1],front:r=>[r.x0,r.x1,H-r.z1,H-r.z0],side:r=>[r.y0,r.y1,H-r.z1,H-r.z0]};
