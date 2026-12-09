@@ -192,9 +192,17 @@ body.ro .paper svg{width:100%;height:auto;max-height:100%;max-width:100%}
 .sgr{display:flex;gap:8px;margin-top:12px}.sgr button{margin:0;flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--bd);background:var(--card);font-weight:700;box-shadow:2px 2px 0 var(--bd);cursor:pointer}.sgr .go{background:var(--teal);color:#fffaf0}
   .sgr.sm button{padding:8px 4px;font-size:12.5px}.sgr button.on{background:var(--teal);color:#fffaf0}
 #sgMsg{font-size:13px;min-height:18px;margin-top:8px;color:var(--warn)}
+
+/* appbar (Kembali / status) ada di header, di kiri tombol Panduan */
+.edhero{display:flex;align-items:center;gap:10px;padding-right:14px!important;flex-wrap:nowrap}
+.edhero .ht{flex:0 1 auto;padding-right:0!important}
+.edhero .helpbtn{position:static!important;transform:none!important;flex:0 0 auto;margin-left:0}
+.edhero #appbar{flex:1 1 0;min-width:0;justify-content:flex-end;margin:0;color:#fffaf0}
+.edhero #appbar .bt{flex:0 1 auto;color:#fffaf0;max-width:100%}
+.edhero #appbar button.s{padding:5px 9px;font-size:12px}
+@media (max-width:640px){.edhero{flex-wrap:wrap;row-gap:6px}.edhero .ht{flex:1 1 0}.edhero #appbar{order:3;flex:1 1 100%;justify-content:flex-start}.edhero .helpbtn{order:2}}
 </style></head><body data-screen="boot"><div class="wrap" id="ed">
-<header class="card hero"><i class="hl"></i><div class="ht"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span></div><button class="helpbtn" onclick="showHelp(1)" aria-label="Buka panduan"><span>?</span>Panduan</button></header>
-<div id="appbar"></div>
+<header class="card hero edhero"><i class="hl"></i><div class="ht"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span></div><div id="appbar"></div><button class="helpbtn" onclick="showHelp(1)" aria-label="Buka panduan"><span>?</span>Panduan</button></header>
 <div class="layout">
 <section class="left">
 <div id="viewbar"></div>
@@ -480,6 +488,7 @@ function iso(m,ox0,oy0,bw,bh,op){op=op||{};const{A,B}=m,H=m.H;if(!(H>0))return''
  const mgx=dims?14:6,mgy=dims?14:6,s=Math.min((bw-2*mgx)/(mxx-mnx),(bh-2*mgy)/(mxy-mny)),ox=ox0+mgx-mnx*s+(bw-2*mgx-(mxx-mnx)*s)/2,oy=oy0+mgy-mny*s+(bh-2*mgy-(mxy-mny)*s)/2;LB={x0:ox+mnx*s,x1:ox+mxx*s,y0:oy+mny*s,y1:oy+mxy*s};
  const P=(x,y,z)=>{const[a,b]=pr(x,y,z);return(ox+a*s).toFixed(1)+','+(oy+b*s).toFixed(1)};
  const ord=paintOrder(m.bx,d,per?C:null);
+ const NRB=s*Math.max(A,B),NR1=(.0023*NRB).toFixed(2),NR2=(.0027*NRB).toFixed(2); /* titik paku proporsional dengan skala palet */
  const lg=[.35,.55,sP<0?-.75:.75],ll=Math.hypot(...lg);let o='';
  ord.forEach(bi=>{const r=m.bx[bi],Y=r.al=='Y',len=Y?r.y1-r.y0:r.x1-r.x0,gr=r.k=='balok'?GR():null,cos=coaks(r).sort((a,b)=>a.a-b.a),hls=holes(r).sort((a,b)=>a.a-b.a);
   const mkF=()=>{const F=[];F.add=(pts,nw,cap)=>{const c=pts.reduce((a,p)=>[a[0]+p[0],a[1]+p[1],a[2]+p[2]],[0,0,0]).map(v=>v/pts.length),vv=per?[C[0]-c[0],C[1]-c[1],C[2]-c[2]]:d;if(nw[0]*vv[0]+nw[1]*vv[1]+nw[2]*vv[2]>1e-6)F.push({pts,nw,cap,k:per?-Math.hypot(...vv):c[0]*d[0]+c[1]*d[1]+c[2]*d[2]})};return F};
@@ -501,8 +510,8 @@ function iso(m,ox0,oy0,bw,bh,op){op=op||{};const{A,B}=m,H=m.H;if(!(H>0))return''
    if(!cos.length&&!hls.length)xprism([[wa0,0],[wa0+l,0],[wa0+l,dp],[wa0+l+g,dp],[wa0+l+g,0],[wb0,0],[wb0,t],[wa0,t]]);
    else{const bridge=()=>prism(wa0,wb0,dp,t),legs=()=>{prism(wa0,wa0+l,0,dp);prism(wb0-l,wb0,0,dp)};if(sP<0){bridge();legs()}else{legs();bridge()}}}
   else prism(wa0,wb0,0,t);
-  const nz=r.k=='atas'&&sP>0?r.z1:(r.k=='bawah'||r.k=='kunci')&&sP<0?r.z0:null;if(r.nl&&+(S.n3??1))r.nl.forEach(q=>{const vv=[C[0]-q.p[0],C[1]-q.p[1],C[2]-q.p[2]];if(q.n[0]*vv[0]+q.n[1]*vv[1]+q.n[2]*vv[2]>0){const e=P(...q.p).split(',');o+=`<circle cx="${e[0]}" cy="${e[1]}" r="1.3" fill="#222"/>`}});
-  if(nz!==null&&+(S.n3??1))nailPts(m,r).forEach(p=>{const q=P(p[0],p[1],nz).split(',');o+=`<circle cx="${q[0]}" cy="${q[1]}" r="1.5" fill="#222"/>`})
+  const nz=r.k=='atas'&&sP>0?r.z1:(r.k=='bawah'||r.k=='kunci')&&sP<0?r.z0:null;if(r.nl&&+(S.n3??1))r.nl.forEach(q=>{const vv=[C[0]-q.p[0],C[1]-q.p[1],C[2]-q.p[2]];if(q.n[0]*vv[0]+q.n[1]*vv[1]+q.n[2]*vv[2]>0){const e=P(...q.p).split(',');o+=`<circle cx="${e[0]}" cy="${e[1]}" r="${NR1}" fill="#222"/>`}});
+  if(nz!==null&&+(S.n3??1))nailPts(m,r).forEach(p=>{const q=P(p[0],p[1],nz).split(',');o+=`<circle cx="${q[0]}" cy="${q[1]}" r="${NR2}" fill="#222"/>`})
  });
  if(dims){
  const sc=[ox+pr(A/2,B/2,H/2)[0]*s,oy+pr(A/2,B/2,H/2)[1]*s];
