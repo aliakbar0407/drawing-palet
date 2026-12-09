@@ -201,6 +201,23 @@ body.ro .paper svg{width:100%;height:auto;max-height:100%;max-width:100%}
 .edhero #appbar .bt{flex:0 1 auto;color:#fffaf0;max-width:100%}
 .edhero #appbar button.s{padding:5px 9px;font-size:12px}
 @media (max-width:640px){.edhero{flex-wrap:wrap;row-gap:6px}.edhero .ht{flex:1 1 0}.edhero #appbar{order:3;flex:1 1 100%;justify-content:flex-start}.edhero .helpbtn{order:2}}
+
+/* ===== animasi menu yang sedang dipilih (belum diklik) ===== */
+.menu,#side .ni{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+@keyframes mnBob{0%,100%{transform:translateY(-3px) scale(1.012)}50%{transform:translateY(-7px) scale(1.018)}}
+@keyframes mnWig{0%,100%{transform:rotate(0) scale(1.03)}20%{transform:rotate(-1.6deg) scale(1.03)}40%{transform:rotate(1.6deg) scale(1.03)}60%{transform:rotate(-1.2deg) scale(1.03)}80%{transform:rotate(1.2deg) scale(1.03)}}
+@keyframes niNudge{0%,100%{transform:translateX(3px)}50%{transform:translateX(7px)}}
+/* komputer: kursor di atas menu / dipilih dengan keyboard -> menu bergerak naik turun pelan */
+@media (hover:hover) and (pointer:fine){
+ .menu:hover,.menu:focus-visible{animation:mnBob 1.1s ease-in-out infinite;filter:brightness(1.06);outline:0}
+ #side .ni:hover:not(.on),#side .ni:focus-visible{animation:niNudge .9s ease-in-out infinite}
+}
+/* HP: ditekan agak lama -> menu bergoyang sedikit */
+@media (hover:none),(pointer:coarse){
+ .menu:active,#side .ni:active{animation:mnWig .5s ease-in-out .25s infinite;filter:brightness(1.06)}
+}
+.menu:active{transform:scale(1.03)}
+@media (prefers-reduced-motion:reduce){.menu:hover,.menu:focus-visible,.menu:active,#side .ni:hover,#side .ni:active,#side .ni:focus-visible{animation:none}}
 </style></head><body data-screen="boot"><div class="wrap" id="ed">
 <header class="card hero edhero"><i class="hl"></i><div class="ht"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span></div><div id="appbar"></div><button class="helpbtn" onclick="showHelp(1)" aria-label="Buka panduan"><span>?</span>Panduan</button></header>
 <div class="layout">
@@ -982,4 +999,6 @@ if(SB)SB.auth.onAuthStateChange(ev=>{if(ev=='SIGNED_OUT'&&ME){ME=null;RO=false;s
  try{const r=await SB.auth.getSession();if(r.data&&r.data.session){ME=meOf(r.data.session.user);showScr('home');loadProf();return}}catch(e){}
  scr('login')})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.menu,#side .ni'))e.preventDefault()});
 </script></body></html>
