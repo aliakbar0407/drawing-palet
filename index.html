@@ -188,8 +188,9 @@ body.ro .paper svg{width:100%;height:auto;max-height:100%;max-width:100%}
 .sgw{position:relative;height:230px;background:#fff;border:2px dashed var(--ln);border-radius:12px;margin-top:10px;overflow:hidden}
 .sgw::after{content:"";position:absolute;left:6%;right:6%;top:72%;border-top:1.5px solid #c9d6e2;pointer-events:none}
 .sgw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.sgs{margin-top:10px;background:#fff;border:2px dashed var(--ln);border-radius:12px;text-align:center;padding:6px}.sgs canvas{max-width:100%;max-height:260px}
+.sgs{margin-top:10px;background:#fff;border:2px dashed var(--ln);border-radius:12px;text-align:center;padding:6px}.sgs canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}.sgs.er canvas{cursor:crosshair}
 .sgr{display:flex;gap:8px;margin-top:12px}.sgr button{margin:0;flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--bd);background:var(--card);font-weight:700;box-shadow:2px 2px 0 var(--bd);cursor:pointer}.sgr .go{background:var(--teal);color:#fffaf0}
+  .sgr.sm button{padding:8px 4px;font-size:12.5px}.sgr button.on{background:var(--teal);color:#fffaf0}
 #sgMsg{font-size:13px;min-height:18px;margin-top:8px;color:var(--warn)}
 </style></head><body data-screen="boot"><div class="wrap" id="ed">
 <header class="card hero"><i class="hl"></i><div class="ht"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span></div><button class="helpbtn" onclick="showHelp(1)" aria-label="Buka panduan"><span>?</span>Panduan</button></header>
@@ -228,9 +229,15 @@ body.ro .paper svg{width:100%;height:auto;max-height:100%;max-width:100%}
 <button class="x" onclick="sigClose()" aria-label="Tutup">✕</button><h2>Tanda tangan</h2><p id="sgTitle" style="margin:0"></p>
 <div id="sgDraw"><p class="hint" style="font-size:12px;opacity:.7">Tanda tangan di kotak putih memakai jari atau pena.</p><div class="sgw"><canvas id="sgC"></canvas></div>
 <div class="sgr"><button type="button" onclick="sigClear()">Hapus</button><button type="button" onclick="sigClose()">Batal</button><button type="button" class="go" onclick="sigUse()">Pakai</button></div></div>
-<div id="sgScan" style="display:none"><p class="hint" style="font-size:12px;opacity:.7">Foto tanda tangan di kertas putih dengan cahaya cukup. Latar kertas dihapus otomatis.</p><div class="sgs"><canvas id="scC"></canvas></div>
-<label class="fl">Kebersihan latar<input type="range" id="scT" min="4" max="40" value="14" oninput="sigRender()"></label>
-<p class="hint" style="font-size:12px;opacity:.7">Naikkan jika masih ada bayangan. Turunkan jika garis tanda tangan putus.</p>
+<div id="sgScan" style="display:none"><p class="hint" style="font-size:12px;opacity:.7">Geser dan perbesar sampai hanya tanda tangan yang tampak di kotak. Bagian di luar kotak tidak ikut. Gunakan Hapus bagian untuk membuang coretan atau garis lain.</p>
+<div class="sgs"><canvas id="scC" width="900" height="675"></canvas></div>
+<div class="sgr sm"><button type="button" id="tMove" class="on" onclick="sigTool('move')">Geser &amp; zoom</button><button type="button" id="tErase" onclick="sigTool('erase')">Hapus bagian</button><button type="button" onclick="sigUndo()">Batal hapus</button></div>
+<label class="fl">Ukuran<input type="range" id="scZ" min="-50" max="100" value="0" oninput="sigZoomSl()"></label>
+<label class="fl">Miring (kiri / kanan)<input type="range" id="scR" min="-45" max="45" value="0" oninput="sigRotSl()"></label>
+<div class="sgr sm"><button type="button" onclick="sigRot90(-1)">Putar kiri 90°</button><button type="button" onclick="sigRot90(1)">Putar kanan 90°</button><button type="button" onclick="sigReset()">Reset</button></div>
+<label class="fl">Ukuran penghapus<input type="range" id="scB" min="6" max="90" value="28"></label>
+<label class="fl">Kebersihan latar<input type="range" id="scT" min="4" max="40" value="14" oninput="sigRenderSoon()"></label>
+<p class="hint" style="font-size:12px;opacity:.7">Naikkan kebersihan latar jika masih ada bayangan, turunkan jika garis tanda tangan putus. Dua jari untuk memperbesar.</p>
 <div class="sgr"><button type="button" onclick="document.getElementById('sgFile').click()">Foto ulang</button><button type="button" onclick="sigClose()">Batal</button><button type="button" class="go" onclick="sigUse()">Pakai</button></div></div>
 <div id="sgMsg"></div><input type="file" id="sgFile" accept="image/*" capture="environment" hidden onchange="sigScan(this)">
 </div></div></div>
@@ -911,19 +918,49 @@ function sigTrim(c){const w=c.width,h=c.height,a=c.getContext('2d').getImageData
  o.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height);return o.toDataURL('image/png')}
 function sigUse(){const u=sigTrim(gid(SG.mode=='draw'?'sgC':'scC'));if(!u){gid('sgMsg').textContent=SG.mode=='draw'?'Belum ada tanda tangan. Gambar dulu di kotak putih.':'Tanda tangan tidak terdeteksi. Turunkan kebersihan latar atau foto ulang.';return}
  S.ttd.p[SG.i].sig=u;sigClose();draw();ui()}
+const VW=900,VH=675;Object.assign(SG,{tool:'move',zs:1,ox:0,oy:0,rb:0,rf:0,fit:1,strokes:[]});
 function sigScan(inp){const f=inp.files&&inp.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
  im.onerror=()=>{URL.revokeObjectURL(u);sigPane('scan');gid('sig').classList.add('on');gid('sgMsg').textContent='Foto tidak bisa dibaca'};
- im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,900/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;
+ im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,1400/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;
   const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data,n=w*h,lum=new Float32Array(n);
   for(let i=0;i<n;i++)lum[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
   const W=w+1,I=new Float64Array(W*(h+1));for(let y=0;y<h;y++){let r=0;for(let xx=0;xx<w;xx++){r+=lum[y*w+xx];I[(y+1)*W+xx+1]=I[y*W+xx+1]+r}}
   const R=Math.max(12,Math.round(Math.max(w,h)/18)),bg=new Float32Array(n);
   for(let y=0;y<h;y++){const ya=Math.max(0,y-R),yb=Math.min(h,y+R+1);for(let xx=0;xx<w;xx++){const xa=Math.max(0,xx-R),xb=Math.min(w,xx+R+1);bg[y*w+xx]=(I[yb*W+xb]-I[ya*W+xb]-I[yb*W+xa]+I[ya*W+xa])/((xb-xa)*(yb-ya))}}
-  SG.lum=lum;SG.bg=bg;SG.w=w;SG.h=h;sigPane('scan');gid('sig').classList.add('on');sigRender()};im.src=u}
-function sigRender(){if(!SG.lum)return;const w=SG.w,h=SG.h,c=gid('scC'),t=(+gid('scT').value)/100;c.width=w;c.height=h;const x=c.getContext('2d'),o=x.createImageData(w,h),D=o.data,mx=w*.04,my=h*.04;
+  SG.lum=lum;SG.bg=bg;SG.w=w;SG.h=h;SG.src=document.createElement('canvas');SG.em=document.createElement('canvas');SG.em.width=w;SG.em.height=h;SG.cmp=document.createElement('canvas');SG.strokes=[];
+  sigPane('scan');gid('sig').classList.add('on');sigTool('move');sigReset(true);sigRender()};im.src=u}
+function sigRender(){if(!SG.lum)return;const w=SG.w,h=SG.h,c=SG.src,t=(+gid('scT').value)/100;c.width=w;c.height=h;const x=c.getContext('2d'),o=x.createImageData(w,h),D=o.data,mx=w*.03,my=h*.03;
  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=y*w+xx,b=Math.max(SG.bg[i],40),dd=(b-SG.lum[i])/b;let a=Math.max(0,Math.min(1,(dd-t)/.2));if(xx<mx||xx>w-mx||y<my||y>h-my)a=0;
   D[i*4]=11;D[i*4+1]=26;D[i*4+2]=58;D[i*4+3]=Math.round(a*255)}
- x.putImageData(o,0,0)}
+ x.putImageData(o,0,0);sigCmp();sigView()}
+let sgRaf=0;function sigRenderSoon(){cancelAnimationFrame(sgRaf);sgRaf=requestAnimationFrame(sigRender)}
+function sigCmp(){const c=SG.cmp;c.width=SG.w;c.height=SG.h;const x=c.getContext('2d');x.drawImage(SG.src,0,0);x.globalCompositeOperation='destination-out';x.drawImage(SG.em,0,0)}
+function sigView(){const c=gid('scC'),x=c.getContext('2d');x.clearRect(0,0,VW,VH);if(!SG.cmp||!SG.w)return;
+ const sc=SG.fit*SG.zs,a=(SG.rb+SG.rf)*Math.PI/180;x.save();x.imageSmoothingQuality='high';x.translate(VW/2+SG.ox,VH/2+SG.oy);x.rotate(a);x.scale(sc,sc);x.drawImage(SG.cmp,-SG.w/2,-SG.h/2);x.restore()}
+function sigV2I(px,py){const sc=SG.fit*SG.zs,t=-(SG.rb+SG.rf)*Math.PI/180,dx=(px-VW/2-SG.ox)/sc,dy=(py-VH/2-SG.oy)/sc;
+ return{x:dx*Math.cos(t)-dy*Math.sin(t)+SG.w/2,y:dx*Math.sin(t)+dy*Math.cos(t)+SG.h/2}}
+function sigSync(){gid('scZ').value=Math.round(25*Math.log2(SG.zs));gid('scR').value=Math.round(SG.rf)}
+function sigReset(q){SG.fit=Math.min(VW/SG.w,VH/SG.h)*.98;SG.zs=1;SG.ox=SG.oy=0;SG.rb=0;SG.rf=0;sigSync();if(!q)sigView()}
+function sigZoomSl(){SG.zs=Math.pow(2,gid('scZ').value/25);sigView()}
+function sigRotSl(){SG.rf=+gid('scR').value;sigView()}
+function sigRot90(d){SG.rb+=90*d;sigView()}
+function sigZoomAt(mx,my,k){const z=Math.max(.25,Math.min(16,SG.zs*k));k=z/SG.zs;SG.ox=(mx-VW/2)*(1-k)+k*SG.ox;SG.oy=(my-VH/2)*(1-k)+k*SG.oy;SG.zs=z;sigSync();sigView()}
+function sigTool(t){SG.tool=t;gid('tMove').classList.toggle('on',t=='move');gid('tErase').classList.toggle('on',t=='erase');document.querySelector('.sgs').classList.toggle('er',t=='erase')}
+function sigSeg(s,i,onlyEm){const a=s.pts[i-1]||s.pts[i],b=s.pts[i],bx=a===b?.01:0;
+ for(const x of onlyEm?[SG.em.getContext('2d')]:[SG.em.getContext('2d'),SG.cmp.getContext('2d')]){x.save();if(x.canvas===SG.cmp)x.globalCompositeOperation='destination-out';x.strokeStyle='#000';x.lineWidth=s.w;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x+bx,b.y);x.stroke();x.restore()}}
+function sigUndo(){if(!SG.strokes.length)return;SG.strokes.pop();const x=SG.em.getContext('2d');x.clearRect(0,0,SG.w,SG.h);SG.strokes.forEach(s=>s.pts.forEach((_,i)=>sigSeg(s,i,true)));sigCmp();sigView()}
+(()=>{const c=gid('scC'),P=new Map();let er=null,lastD=0,lastM=null;
+ const pt=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*VW/r.width,y:(e.clientY-r.top)*VH/r.height}};
+ const two=()=>{const [a,b]=[...P.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}};
+ c.addEventListener('pointerdown',e=>{if(!SG.cmp||!SG.w)return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,pt(e));
+  if(P.size==2){er=null;const t=two();lastD=t.d;lastM=t.m}
+  else if(P.size==1&&SG.tool=='erase'){const p=P.get(e.pointerId);er={w:(+gid('scB').value)/(SG.fit*SG.zs),pts:[sigV2I(p.x,p.y)]};sigSeg(er,0);sigView()}});
+ c.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;e.preventDefault();const o=P.get(e.pointerId),p=pt(e);P.set(e.pointerId,p);
+  if(P.size==2){const t=two();SG.ox+=t.m.x-lastM.x;SG.oy+=t.m.y-lastM.y;sigZoomAt(t.m.x,t.m.y,t.d/lastD);lastD=t.d;lastM=t.m}
+  else if(SG.tool=='erase'){if(er){er.pts.push(sigV2I(p.x,p.y));sigSeg(er,er.pts.length-1);sigView()}}
+  else{SG.ox+=p.x-o.x;SG.oy+=p.y-o.y;sigView()}});
+ const up=e=>{if(er&&P.size==1){SG.strokes.push(er)}er=null;P.delete(e.pointerId)};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ c.addEventListener('wheel',e=>{if(!SG.w)return;e.preventDefault();const p=pt(e);sigZoomAt(p.x,p.y,Math.exp(-e.deltaY*.0015))},{passive:false})})();
 addEventListener('keydown',e=>{if(e.key=='Escape')sigClose()});
 
 /* --- start --- */
