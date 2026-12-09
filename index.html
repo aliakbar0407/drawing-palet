@@ -122,6 +122,53 @@ body:not([data-screen=editor]) #ed{display:none}
 #appbar button{width:auto;margin:0;padding:6px 10px;white-space:nowrap;flex:0 0 auto}
 body.ro .right{display:none}body.ro .left{flex:1 1 auto}
 body.ro .paper svg{width:100%;height:auto;max-height:100%;max-width:100%}
+/* ===== dashboard (desktop & mobile) ===== */
+.ti{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;border:2px solid #2b2a26;color:#2b2a26;box-shadow:2px 2px 0 var(--sh);flex:0 0 auto}
+.ti svg{width:20px;height:20px}.ti.lg{width:54px;height:54px;border-radius:15px}.ti.lg svg{width:28px;height:28px}
+.dash{max-width:1100px;margin:0 auto}
+.kick{display:inline-flex;align-items:center;gap:8px;background:#243b38;color:#fffaf0;border-radius:999px;padding:5px 16px 5px 6px;font-weight:700;font-size:13px;box-shadow:2px 3px 0 var(--sh);margin:6px 0 10px}
+.kick .ti{width:26px;height:26px;border-radius:50%;box-shadow:none;border-width:1.5px}.kick .ti svg{width:15px;height:15px}
+.hi1{font:700 clamp(38px,6vw,64px)/1.15 Kalam,'Comic Sans MS',cursive;margin:4px 0 6px}
+.hi1 mark{background:var(--yel);color:#2b2a26;padding:0 14px;border-radius:8px;box-shadow:2px 4px 0 var(--sh);display:inline-block;transform:rotate(-1.2deg)}
+.sub{margin:0 0 10px;opacity:.8;font-size:15px}
+.acts{display:grid;grid-template-columns:1fr;gap:0}
+.acts .card{margin:16px 0 4px}
+.menu.big{display:flex;align-items:center;gap:16px;position:relative;min-height:96px}
+.menu.big>div{min-width:0}.menu .art{display:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.st{margin:26px 0 0;padding:12px 10px 12px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.st b{font:700 26px/1 Kalam,'Comic Sans MS',cursive;display:block}.st small{margin:3px 0 0}
+.sech{display:flex;align-items:center;justify-content:space-between;margin:28px 0 0}
+.sech h2{margin:0;font:700 24px/1.2 Kalam,'Comic Sans MS',cursive}.sech .s{width:auto;margin:0;padding:6px 12px}
+.rec{margin-top:22px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font:700 18px Kalam,'Comic Sans MS',cursive;border:2px solid #2b2a26;flex:0 0 auto}
+#side{display:none;position:fixed;left:0;top:0;bottom:0;width:250px;z-index:45;background:var(--card);box-shadow:2px 0 14px var(--sh);border-right:3px solid rgba(232,105,90,.45);flex-direction:column;gap:3px;padding:18px 14px 14px;overflow:auto}
+#side .brand{display:flex;align-items:center;gap:10px;margin:2px 4px 14px}
+#side .brand b{font:700 20px/1.1 Kalam,'Comic Sans MS',cursive;display:block}
+#side .brand small{font-size:11px;opacity:.7;margin:0}
+#side .sl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin:14px 8px 4px}
+#side .ni{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;border-radius:12px;padding:7px 8px;text-align:left;font-weight:600;font-size:14px;cursor:pointer;color:var(--fg)}
+#side .ni:hover{background:rgba(120,95,50,.14)}
+#side .ni.on{background:var(--teal);color:#fffaf0;box-shadow:2px 3px 0 var(--sh)}
+#side .ni .ti{width:32px;height:32px;border-radius:9px;border-width:1.5px;box-shadow:none}#side .ni .ti svg{width:17px;height:17px}
+#side .sp{flex:1;min-height:12px}
+#side .me{display:flex;align-items:center;gap:10px;border-top:1.5px dashed var(--ln);padding:12px 6px 8px;margin-top:8px}
+#side .me b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}#side .me small{margin:0;font-size:11px}
+@media (min-width:900px){
+ .mob{display:none!important}
+ body[data-screen=home] #side,body[data-screen=gallery] #side{display:flex}
+ body[data-screen=home] #sHome,body[data-screen=gallery] #sGallery{padding:30px 36px 40px calc(250px + 36px)}
+ .dash{max-width:1120px}
+ .acts{grid-template-columns:1.5fr 1fr;gap:0 26px}.acts .card{margin:18px 0 0}
+ .menu.big{min-height:176px;padding:22px 24px 22px 28px}.menu.big h2{font-size:30px}.menu.big small{font-size:14px}
+ .menu .art{display:block;position:absolute;right:22px;bottom:14px}
+ .menu.a.big{padding-right:200px}
+ .menu.wide{grid-column:1/-1;min-height:84px}.menu.wide h2{font-size:22px}
+ .stats{gap:22px}.st{flex-direction:row;align-items:center;gap:14px;margin-top:28px;padding:16px 18px 16px 26px}.st b{font-size:34px}
+ .w3{max-width:1180px}.gal{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.th{height:190px}
+ .gh h2{font-size:44px}
+}
+
 </style></head><body data-screen="boot"><div class="wrap" id="ed">
 <header class="card hero"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span><button class="helpbtn" onclick="showHelp(1)" aria-label="Buka panduan"><span>?</span>Panduan</button></header>
 <div id="appbar"></div>
@@ -136,6 +183,7 @@ body.ro .paper svg{width:100%;height:auto;max-height:100%;max-width:100%}
 <section class="right"><div class="tabs" id="tabs"></div><div id="panel"></div></section>
 </div>
 </div>
+<aside id="side"></aside>
 <div class="scr" id="sBoot"><div class="w2"><p class="empty">Memuat…</p></div></div>
 <div class="scr" id="sLogin"><div class="w2">
 <header class="card hero nh"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span></header>
@@ -149,7 +197,8 @@ body.ro .paper svg{width:100%;height:auto;max-height:100%;max-width:100%}
 <div class="lgm" id="lgMsg"></div><small id="lgHint"></small></div></div></div>
 <div class="scr" id="sHome"></div>
 <div class="scr" id="sGallery"><div class="w3">
-<div class="gh"><button class="s" onclick="history.back()">← Menu</button><h2>Drawing Palet Tim</h2></div>
+<div class="kick" style="margin-top:2px"><span class="ti" style="background:#8ecae6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Galeri Tim</span></div>
+<div class="gh"><button class="s mob" onclick="history.back()">← Menu</button><h2>Drawing Palet Tim</h2></div>
 <div class="seg" style="padding-top:10px"><button class="tab on" id="fAll" onclick="setFilter(0)">Semua</button><button class="tab" id="fMine" onclick="setFilter(1)">Punya saya</button></div>
 <label class="gsrch">Cari nama drawing atau pembuat<input id="galQ" type="search" placeholder="Ketik untuk mencari…"></label>
 <div id="galList"></div></div></div>
@@ -583,6 +632,19 @@ ui();
 /* ===== Login, menu awal, galeri tim, penyimpanan cloud (Supabase) ===== */
 const SB_URL='https://ufxchokmgcgwqjgdeajm.supabase.co',SB_KEY='sb_publishable_yLNx9t_2xiqftG_KpBdwbw_wdPPS2BW';
 const gid=id=>document.getElementById(id);
+const IC={
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 4 2c-.9.6-1.5 1.1-1.5 2.2"/><path d="M12 17h.01"/>',
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+const ico=(n,c,s)=>`<span class="ti${s?' '+s:''}" style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg></span>`;
+const PAL=w=>`<svg viewBox="0 0 124 70" width="${w}" aria-hidden="true"><g stroke="#2b2a26" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><polygon points="12,28 92,28 114,10 34,10" fill="#f0d24a"/><path d="M18,23.5H98M24,19H104M29,14.5H109" fill="none" stroke-width="1.6"/><rect x="12" y="28" width="80" height="9" fill="#e1bd1f"/><polygon points="92,28 114,10 114,19 92,37" fill="#c9a423"/><rect x="16" y="37" width="14" height="18" fill="#6b4f2a"/><rect x="45" y="37" width="14" height="18" fill="#6b4f2a"/><rect x="74" y="37" width="14" height="18" fill="#6b4f2a"/><rect x="12" y="55" width="80" height="8" fill="#e6c08f"/></g></svg>`;
+
 const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 function setCur(id){curId=id||null;if(!RO)try{id?localStorage.setItem('palet-cur',id):localStorage.removeItem('palet-cur')}catch(e){}}
 function errTxt(e){const m=String((e&&e.message)||e||'');
@@ -590,6 +652,7 @@ function errTxt(e){const m=String((e&&e.message)||e||'');
  if(/already registered|already been registered/i.test(m))return'Nama sudah dipakai. Pilih nama lain, atau masuk.';
  if(/at least \d+ char/i.test(m))return'Password minimal 6 karakter';
  if(/rate limit|too many/i.test(m))return'Terlalu banyak percobaan, tunggu sebentar';
+ if(/permission denied/i.test(m))return'Akses database ditolak. Jalankan supabase-setup.sql terbaru (bagian GRANT) di Supabase.';
  if(/failed to fetch|network|load failed/i.test(m))return'Tidak ada koneksi internet';
  return m||'Terjadi kesalahan'}
 const normName=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,30);
@@ -599,7 +662,7 @@ const tgl=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('id-ID
 try{if(!/ISI_/.test(SB_URL+SB_KEY)&&window.supabase)SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){console.error(e)}
 
 /* --- navigasi layar (tombol Kembali HP/browser ikut bekerja) --- */
-function scr(n){document.body.dataset.screen=n}
+function scr(n){document.body.dataset.screen=n;renderSide()}
 function showScr(n){
  if(n!='editor'&&FULLV){FULLV=false;document.querySelector('.tornwrap').classList.remove('full')}
  if(n=='editor'){bar();ui()}
@@ -635,18 +698,24 @@ async function doAuth(){
  }catch(e){lgErr(errTxt(e))}
  b.disabled=false}
 async function logout(){try{if(SB)await SB.auth.signOut()}catch(e){}
- ME=null;RO=false;GAL={items:[],mine:false,q:'',more:false,loading:false,err:''};gid('galQ').value='';setFilterUi();history.replaceState(null,'');scr('login')}
+ ME=null;RO=false;HOME={total:null,mine:null,rec:[],err:''};GAL={items:[],mine:false,q:'',more:false,loading:false,err:''};gid('galQ').value='';setFilterUi();history.replaceState(null,'');scr('login')}
 
 /* --- menu awal --- */
 function hasDraft(){try{const j=localStorage.getItem('palet-S2');return !!j&&j!==JSON.stringify(fresh())}catch(e){return false}}
-function renderHome(){if(!ME)return;gid('sHome').innerHTML=`<div class="w2">
-<header class="card hero"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span><button class="helpbtn" onclick="showHelp(1)" aria-label="Buka panduan"><span>?</span>Panduan</button></header>
-<p class="who">Halo, <b>${esc(ME.name)}</b></p>
-<button class="card menu a" onclick="openGallery()"><h2>Lihat Drawing Palet</h2><small>Kumpulan drawing semua tim. Bisa dilihat dari sudut lain, tapi tidak bisa diubah.</small></button>
-<button class="card menu b" onclick="newDraw()"><h2>Buat Baru</h2><small>Mulai gambar palet baru.</small></button>
-${hasDraft()?`<button class="card menu c" onclick="resumeDraft()"><h2>Lanjutkan pekerjaan terakhir</h2><small>Gambar yang belum selesai di perangkat ini.</small></button>`:''}
-<button class="s lo" onclick="logout()">Keluar (${esc(ME.name)})</button></div>`}
-
+function renderHome(){if(!ME)return;const nm=esc(ME.name),fn=esc(ME.name.split(' ')[0]);gid('sHome').innerHTML=`<div class="dash">
+<header class="card hero mob"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span><button class="helpbtn" onclick="showHelp(1)" aria-label="Buka panduan"><span>?</span>Panduan</button></header>
+<div class="kick">${ico('home','#f2c14e')}<span>Dashboard Tim</span></div>
+<h1 class="hi1">Halo, <mark>${fn}</mark>.</h1>
+<p class="sub">Lihat dan kelola drawing palet kayu seluruh tim.</p>
+<div class="acts">
+<button class="card menu a big" onclick="openGallery()">${ico('grid','#f2c14e','lg')}<div><h2>Lihat Drawing Palet</h2><small>Kumpulan drawing semua tim. Bisa dilihat dari sudut lain, tapi tidak bisa diubah.</small></div><span class="art">${PAL(150)}</span></button>
+<button class="card menu b big" onclick="newDraw()">${ico('pen','#f2c14e','lg')}<div><h2>Buat Baru</h2><small>Mulai gambar palet baru.</small></div></button>
+${hasDraft()?`<button class="card menu c big wide" onclick="resumeDraft()">${ico('clock','#8ecae6','lg')}<div><h2>Lanjutkan pekerjaan terakhir</h2><small>Gambar yang belum selesai di perangkat ini.</small></div></button>`:''}
+</div>
+<div class="stats"><div class="card st">${ico('layers','#b7d968')}<div><b id="stT">–</b><small>Drawing tim</small></div></div><div class="card st">${ico('user','#8ecae6')}<div><b id="stM">–</b><small>Drawing saya</small></div></div><div class="card st">${ico('cal','#f2c14e')}<div><b id="stL">–</b><small>Pembaruan terakhir</small></div></div></div>
+<div class="sech"><h2>Drawing terbaru</h2><button class="s" onclick="openGallery()">Lihat semua →</button></div>
+<div id="recent"></div>
+<button class="s lo mob" onclick="logout()">Keluar (${nm})</button></div>`;fillHome();loadHome()}
 /* --- masuk ke editor --- */
 function bar(){
  gid('appbar').innerHTML=`<button class="s" onclick="history.back()">← Kembali</button><span class="bt">${RO?`Hanya lihat · dibuat oleh <b>${esc(VM?VM.owner:'')}</b>`:curId?'Mengedit gambar tersimpan':'Gambar baru (belum disimpan)'}</span>`+(!RO&&curId?`<button class="s" onclick="saveDraw(true)">Simpan sebagai baru</button>`:'');
@@ -660,7 +729,7 @@ function resumeDraft(){RO=false;VM=null;let s=null,c=null;try{s=JSON.parse(local
 
 /* --- galeri tim --- */
 const PAGE=24,TH=new Map();let GAL={items:[],mine:false,q:'',more:false,loading:false,err:''},galTok=0,thTimer=0,qTimer=0;
-function setFilterUi(){gid('fAll').classList.toggle('on',!GAL.mine);gid('fMine').classList.toggle('on',GAL.mine)}
+function setFilterUi(){gid('fAll').classList.toggle('on',!GAL.mine);gid('fMine').classList.toggle('on',GAL.mine);renderSide()}
 function setFilter(m){GAL.mine=!!m;setFilterUi();loadGallery(true)}
 function openGallery(){nav('gallery');loadGallery(true)}
 async function loadGallery(reset,silent){
@@ -677,8 +746,7 @@ async function loadGallery(reset,silent){
  }catch(e){if(tok!==galTok)return;GAL.err=errTxt(e)}
  GAL.loading=false;renderGal()}
 function renderGal(){const L=gid('galList');if(!L||!ME)return;
- const h=GAL.items.map(x=>{const me=x.owner_id==ME.id,u=TH.get(x.id+'|'+x.updated_at);
-  return `<div class="card gi"><div class="th" onclick="openDrawing('${x.id}')"><img alt="" data-th="${x.id}" ${u?'data-ok="1"':''} src="${u||BLANK}"></div><b class="gn">${esc(x.name)}</b><small>oleh <b>${esc(x.owner_name)}</b>${me?' (kamu)':''}<br>${tgl(x.updated_at)}</small><div class="hb"><button class="s" onclick="openDrawing('${x.id}')">${me?'Buka':'Lihat'}</button>${me?`<button class="s" onclick="delCloud('${x.id}')">Hapus</button>`:''}</div></div>`}).join('');
+ const h=GAL.items.map(x=>cardHtml(x,1)).join('');
  L.innerHTML=(h?`<div class="gal">${h}</div>`:'')
   +(!h&&!GAL.loading&&!GAL.err?`<p class="empty">${GAL.q||GAL.mine?'Tidak ada drawing yang cocok.':'Belum ada drawing. Buat yang pertama lewat menu Buat Baru.'}</p>`:'')
   +(GAL.err?`<p class="err">${esc(GAL.err)}<br><button class="s more" onclick="loadGallery(true)">Coba lagi</button></p>`:'')
@@ -691,19 +759,48 @@ function thumb(d){const s0=S,l0=LB,f0=FULLV,e0=EXP;
   const sv=r.s.replace('viewBox="0 0 800 1130" width="800" height="1130"',bb?`viewBox="${(bb.x0-10).toFixed(1)} ${(bb.y0-10).toFixed(1)} ${(bb.x1-bb.x0+20).toFixed(1)} ${(bb.y1-bb.y0+20).toFixed(1)}"`:`viewBox="30 ${y0} 740 ${y1-y0}"`);
   return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)
  }catch(e){return''}finally{S=s0;LB=l0;FULLV=f0;EXP=e0}}
-function queueThumbs(){clearTimeout(thTimer);const ims=[...document.querySelectorAll('#galList img[data-th]')].filter(i=>!i.dataset.ok);let k=0;
+function queueThumbs(){clearTimeout(thTimer);const ims=[...document.querySelectorAll('.scr img[data-th]')].filter(i=>!i.dataset.ok);let k=0;
  const step=()=>{const im=ims[k++];if(!im)return;
-  if(im.isConnected&&!im.dataset.ok){const x=GAL.items.find(v=>v.id==im.dataset.th);
+  if(im.isConnected&&!im.dataset.ok){const x=allItems().find(v=>v.id==im.dataset.th);
    if(x){const key=x.id+'|'+x.updated_at;let u=TH.get(key);if(u===undefined){u=thumb(x.data);TH.set(key,u)}if(u)im.src=u;im.dataset.ok=1}}
   thTimer=setTimeout(step,0)};
  step()}
-function openDrawing(id){const x=GAL.items.find(v=>v.id==id);if(!x||!ME)return;const me=x.owner_id==ME.id;
+function openDrawing(id){const x=allItems().find(v=>v.id==id);if(!x||!ME)return;const me=x.owner_id==ME.id;
  RO=!me;VM={owner:x.owner_name,name:x.name};
  S=Object.assign(fresh(),JSON.parse(JSON.stringify(x.data)));fixS();
  setCur(me?x.id:null);TAB='umum';FULLV=false;nav('editor')}
 async function delCloud(id){if(!confirm('Hapus drawing ini? Tidak bisa dikembalikan.'))return;
  try{const r=await SB.from('drawings').delete().eq('id',id).select('id');if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Drawing tidak ditemukan atau bukan milikmu');
   GAL.items=GAL.items.filter(x=>x.id!=id);if(curId==id)setCur(null);renderGal()}catch(e){alert('Gagal menghapus: '+errTxt(e))}}
+
+/* --- dashboard, sidebar --- */
+let HOME={total:null,mine:null,rec:[],err:''};
+const allItems=()=>GAL.items.concat(HOME.rec);
+function cardHtml(x,del){const me=x.owner_id==ME.id,u=TH.get(x.id+'|'+x.updated_at);
+ return `<div class="card gi"><div class="th" onclick="openDrawing('${x.id}')"><img alt="" data-th="${x.id}" ${u?'data-ok="1"':''} src="${u||BLANK}"></div><b class="gn">${esc(x.name)}</b><small>oleh <b>${esc(x.owner_name)}</b>${me?' (kamu)':''}<br>${tgl(x.updated_at)}</small><div class="hb"><button class="s" onclick="openDrawing('${x.id}')">${me?'Buka':'Lihat'}</button>${me&&del?`<button class="s" onclick="delCloud('${x.id}')">Hapus</button>`:''}</div></div>`}
+async function loadHome(){if(!SB||!ME)return;
+ try{
+  const sel='id,owner_id,owner_name,name,data,created_at,updated_at';
+  const [a,b,c]=await Promise.all([SB.from('drawings').select('id',{count:'exact',head:true}),SB.from('drawings').select('id',{count:'exact',head:true}).eq('owner_id',ME.id),SB.from('drawings').select(sel).order('updated_at',{ascending:false}).range(0,3)]);
+  const er=a.error||b.error||c.error;if(er)throw er;
+  HOME={total:a.count,mine:b.count,rec:c.data||[],err:''}
+ }catch(e){HOME.err=errTxt(e)}
+ fillHome()}
+function fillHome(){const r=gid('recent');if(!r||!ME)return;
+ gid('stT').textContent=HOME.total==null?'–':HOME.total;gid('stM').textContent=HOME.mine==null?'–':HOME.mine;gid('stL').textContent=HOME.rec[0]?new Date(HOME.rec[0].updated_at).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'–';
+ r.innerHTML=HOME.err?`<p class="err">${esc(HOME.err)}</p>`:HOME.rec.length?`<div class="gal rec">${HOME.rec.map(x=>cardHtml(x,0)).join('')}</div>`:(HOME.total==null?'<p class="empty">Memuat…</p>':'<p class="empty">Belum ada drawing. Mulai dari Buat Baru.</p>');
+ queueThumbs()}
+function renderSide(){const s=gid('side');if(!s||!ME)return;const cur=document.body.dataset.screen,act=cur=='home'?'home':GAL.mine?'mine':'gallery';
+ const ni=(k,ic,col,t)=>`<button class="ni${act==k?' on':''}" onclick="sideGo('${k}')">${ico(ic,col)}<span>${t}</span></button>`;
+ s.innerHTML=`<div class="brand"><span class="ti lg" style="background:#f2c14e">${PAL(32)}</span><div><b>Desain Palet</b><small>CV Mitra Dunia Palletindo</small></div></div>
+<div class="sl">Menu</div>${ni('home','home','#f2c14e','Beranda')}${ni('gallery','grid','#8ecae6','Drawing Tim')}${ni('mine','user','#b7d968','Punya Saya')}${ni('new','pen','#e8695a','Buat Baru')}${hasDraft()?ni('resume','clock','#f2c14e','Lanjutkan'):''}
+<div class="sl">Bantuan</div>${ni('help','help','#8ecae6','Panduan')}
+<div class="sp"></div><div class="me"><span class="av">${esc(ME.name.trim().charAt(0).toUpperCase())}</span><div><b>${esc(ME.name)}</b><small>Anggota tim</small></div></div>${ni('out','out','#e8695a','Keluar')}`}
+function sideGo(n){const cur=document.body.dataset.screen;
+ if(n=='home'){if(cur=='gallery')history.back()}
+ else if(n=='gallery'){if(cur=='home'){GAL.mine=false;setFilterUi();openGallery()}else if(GAL.mine)setFilter(0)}
+ else if(n=='mine'){if(cur=='home'){GAL.mine=true;setFilterUi();openGallery()}else if(!GAL.mine)setFilter(1)}
+ else if(n=='new')newDraw();else if(n=='resume')resumeDraft();else if(n=='help')showHelp(1);else if(n=='out')logout()}
 
 /* --- start --- */
 (()=>{const go=e=>{if(e.key=='Enter')doAuth()};gid('lgName').addEventListener('keydown',go);gid('lgPass').addEventListener('keydown',go);
