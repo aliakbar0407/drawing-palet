@@ -648,7 +648,10 @@ const PAL=w=>`<svg viewBox="0 0 124 70" width="${w}" aria-hidden="true"><g strok
 const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 function setCur(id){curId=id||null;if(!RO)try{id?localStorage.setItem('palet-cur',id):localStorage.removeItem('palet-cur')}catch(e){}}
 function errTxt(e){const m=String((e&&e.message)||e||'');
- if(/invalid login/i.test(m))return'Nama atau password salah';
+ if(/email not confirmed/i.test(m))return'Akun belum terkonfirmasi. Matikan "Confirm email" di Supabase (Authentication > Sign In / Providers > Email), lalu jalankan supabase-confirm-users.sql.';
+ if(/signups? (are )?(not allowed|disabled)/i.test(m))return'Pendaftaran akun baru dimatikan di Supabase (Allow new users to sign up).';
+ if(/invalid api key|apikey/i.test(m))return'Key Supabase di index.html salah. Cek SB_KEY.';
+ if(/invalid login/i.test(m))return'Nama atau password salah (atau akun belum terdaftar / belum terkonfirmasi di Supabase)';
  if(/already registered|already been registered/i.test(m))return'Nama sudah dipakai. Pilih nama lain, atau masuk.';
  if(/at least \d+ char/i.test(m))return'Password minimal 6 karakter';
  if(/rate limit|too many/i.test(m))return'Terlalu banyak percobaan, tunggu sebentar';
