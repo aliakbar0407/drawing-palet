@@ -310,6 +310,7 @@ label.ckS{font-size:13px}label.ckS b{font-size:13px;font-family:inherit;font-wei
 <li><b>Kuping</b>: balok dipasang masuk sekian cm dari ujung papan.</li>
 <li><b>Coak</b>, <b>coak profil (alur tali)</b>, dan <b>lubang tali atas balok</b>: ada di tab Balok. Lubang tali dibuat di atas balok, di bawah papan atas, memotong lebar balok (searah papan atas). Atur jumlah, ukuran, dan jarak.</li>
 <li><b>Balok dadu</b>: pilih "Blok dadu (grid)". Penempatan bisa <b>pinggir</b>, <b>tengah</b>, atau nomor blok. Pilih orientasi <b>Menyilang</b> untuk balok yang melintang.</li>
+<li><b>Profil jalur hand pallet</b>: di tab Papan bawah, centang <i>Profil jalur hand pallet</i>. Sudut atas papan bawah dibuat cekung ke dalam (bisa juga cembung atau miring) di tengah tiap rongga antar balok (rongga 40 cm &rarr; profil 30 cm), sisi bawah papan tetap kotak utuh. Pilih papan pinggir saja atau semua papan bawah. Ukuran dan lebar profil bisa diatur.</li>
 <li><b>Papan kunci</b>: aktifkan di tab Papan kunci. Ditaruh di antara papan bawah, sejajar baris/kolom balok. Penempatan <b>pinggir</b> = baris pinggir saja; kosongkan untuk semua baris.</li>
 <li><b>3D</b>: geser gambar dengan jari (atau pakai tombol panah, Atas, Bawah, Depan, Samping) untuk memutar palet. Centang atau hilangkan <b>Tampilkan paku</b>. Ketuk gambar atau tombol <b>Hasil</b> untuk melihat ukuran dan keterangan.</li>
 <li><b>Siku besi</b>: tab Siku besi. Pilih model balok panjang (tiap ujung balok) atau balok dadu (pojok depan dan samping), lalu atur ukuran, tebal (mm), paku, dan penempatan.</li>
@@ -417,6 +418,7 @@ function model(){const wr=[],bx=[],dd={},zz={};let z=0;
  const bf=bx.filter(r=>r.k!='siku'),mx0=Math.min(0,...bf.map(r=>r.x0)),my0=Math.min(0,...bf.map(r=>r.y0));
  if(mx0<0||my0<0)bx.forEach(r=>{r.x0-=mx0;r.x1-=mx0;r.y0-=my0;r.y1-=my0});
  A=Math.max(A,...bf.map(r=>r.x1));B=Math.max(B,...bf.map(r=>r.y1));
+ if(S.L.bawah.on&&+S.L.bawah.hp&&bx.some(q=>q.k=='bawah')&&!bx.some(q=>q.k=='bawah'&&hpCuts({bx},q)))wr.push('Profil hand pallet: tidak ada rongga antar balok (balok harus tegak lurus papan bawah, minimal 2 balok)');
  return{bx,H:z,wr,dd,zz,A,B}}
 function coaks(r){const L=S.L.balok;if(r.k!='balok'||L.bm=='grid'||!String(L.coak).trim()||!(L.cw>0&&L.ch>0))return[];
  return L.coak.split(',').map(Number).filter(x=>!isNaN(x)).map(a=>({a,w:+L.cw,h:Math.min(+L.ch,r.z1-r.z0)}))}
@@ -429,6 +431,22 @@ function arch(a,w,h){const r=Math.min(h,w/2),p=[[a,0],[a,h-r]];
  for(let i=1;i<=6;i++){const t=Math.PI-i*Math.PI/12;p.push([a+r+r*Math.cos(t),h-r+r*Math.sin(t)])}
  for(let i=0;i<=6;i++){const t=Math.PI/2-i*Math.PI/12;p.push([a+w-r+r*Math.cos(t),h-r+r*Math.sin(t)])}
  p.push([a+w,0]);return p}
+/* ===== profil sudut atas papan bawah untuk jalur hand pallet (di tengah rongga antar balok) ===== */
+function hpCuts(m,r){const L=S.L.bawah;if(!r||r.k!='bawah'||!L||!L.on||!+L.hp)return null;
+ const X=r.al=='X',bb=m.bx.filter(q=>q.k=='balok'&&q.al!=r.al);if(!bb.length)return null;
+ const U0=X?r.x0:r.y0,U1=X?r.x1:r.y1,wa=X?r.y0:r.x0,wb=X?r.y1:r.x1,w=wb-wa,t=r.z1-r.z0,all=(L.hpMode||'pinggir')=='semua',fi=r.s==0,la=r.s==r.N-1;
+ let lo,hi;if(all){lo=hi=true}else{if(!fi&&!la)return null;if(L.hpSide=='luar'){lo=fi;hi=la}else lo=hi=true}
+ const mg=[];bb.map(q=>X?[q.x0,q.x1]:[q.y0,q.y1]).sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{const l=mg[mg.length-1];if(l&&a<=l[1]+.05)l[1]=Math.max(l[1],b);else mg.push([a,b])});
+ const segs=[];for(let i=0;i+1<mg.length;i++){const ga=Math.max(mg[i][1],U0),gb=Math.min(mg[i+1][0],U1),gw=gb-ga;if(gw<4)continue;
+  const pw=+L.hpW>0?Math.min(+L.hpW,gw):Math.max(gw*.5,gw-10),c=(ga+gb)/2;segs.push([c-pw/2,c+pw/2])}
+ if(!segs.length)return null;const rad=Math.min(+L.hpD>0?+L.hpD:1.5,t*.9,w/3);if(!(rad>.05))return null;
+ return{segs,lo,hi,rad,t,wa,wb,U0,U1,X,shape:(L.hpShape=='cembung'||L.hpShape=='miring')?L.hpShape:'cekung'}}
+function hpSection(cu,wa,wb,t){const rl=cu.lo?cu.rad:0,rr=cu.hi?cu.rad:0,sh=cu.shape,n=sh=='miring'?1:8,
+ arc=(cw,cz,rd,a0,a1)=>{const o=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([cw+rd*Math.cos(a),cz+rd*Math.sin(a)])}return o},p=[[wa,0],[wb,0]];
+ if(rr>0)p.push(...(sh=='cembung'?arc(wb-rr,t-rr,rr,0,90):sh=='miring'?[[wb,t-rr],[wb-rr,t]]:arc(wb,t,rr,270,180)));else p.push([wb,t]);
+ if(rl>0)p.push(...(sh=='cembung'?arc(wa+rl,t-rl,rl,90,180):sh=='miring'?[[wa+rl,t],[wa,t-rl]]:arc(wa,t,rl,0,-90)));else p.push([wa,t]);return p}
+function hpDet(cu,yy){const w=cu.wb-cu.wa,t=cu.t,sc=Math.min(70/w,15/t);
+ return `<polygon transform="translate(362,${(yy-t*sc-1).toFixed(1)})" points="${hpSection(cu,0,w,t).map(q=>(q[0]*sc).toFixed(1)+','+((t-q[1])*sc).toFixed(1)).join(' ')}" fill="#e6c08f" stroke="#222" stroke-width=".8" stroke-linejoin="round"/>`}
 const ivs=(m,k,ax)=>[...new Map(m.bx.filter(r=>r.k==k).map(r=>ax=='x'?[r.x0,r.x1]:[r.y0,r.y1]).map(v=>[v.map(f).join(),v])).values()].sort((a,b)=>a[0]-b[0]);
 function build(iv,T){let c=0;const o=[];iv.forEach(([a,b])=>{if(a-c>.05)o.push({a:c,b:a,gap:1});if(b>c+1e-6){o.push({a:Math.max(a,c),b,gap:0});c=b}});if(T-c>.05)o.push({a:c,b:T,gap:1});return o}
 const pick=(m,keys,ax)=>{const c=keys.map(k=>ivs(m,k,ax)),p=c.find(v=>v.length>1)||c.find(v=>v.length);return p?build(p,ax=='x'?m.A:m.B):[]};
@@ -508,10 +526,10 @@ function iso(m,ox0,oy0,bw,bh,op){op=op||{};const{A,B}=m,H=m.H;if(!(H>0))return''
  const ord=paintOrder(m.bx,d,per?C:null);
  const NRB=s*Math.max(A,B),NR1=(.0023*NRB).toFixed(2),NR2=(.0027*NRB).toFixed(2); /* titik paku proporsional dengan skala palet */
  const lg=[.35,.55,sP<0?-.75:.75],ll=Math.hypot(...lg);let o='';
- ord.forEach(bi=>{const r=m.bx[bi],Y=r.al=='Y',len=Y?r.y1-r.y0:r.x1-r.x0,gr=r.k=='balok'?GR():null,cos=coaks(r).sort((a,b)=>a.a-b.a),hls=holes(r).sort((a,b)=>a.a-b.a);
-  const mkF=()=>{const F=[];F.add=(pts,nw,cap)=>{const c=pts.reduce((a,p)=>[a[0]+p[0],a[1]+p[1],a[2]+p[2]],[0,0,0]).map(v=>v/pts.length),vv=per?[C[0]-c[0],C[1]-c[1],C[2]-c[2]]:d;if(nw[0]*vv[0]+nw[1]*vv[1]+nw[2]*vv[2]>1e-6)F.push({pts,nw,cap,k:per?-Math.hypot(...vv):c[0]*d[0]+c[1]*d[1]+c[2]*d[2]})};return F};
+ ord.forEach(bi=>{const r=m.bx[bi],Y=r.al=='Y',len=Y?r.y1-r.y0:r.x1-r.x0,gr=r.k=='balok'?GR():null,cos=coaks(r).sort((a,b)=>a.a-b.a),hls=holes(r).sort((a,b)=>a.a-b.a),hc=hpCuts(m,r);
+  const mkF=()=>{const F=[];F.add=(pts,nw,cap,ns)=>{const c=pts.reduce((a,p)=>[a[0]+p[0],a[1]+p[1],a[2]+p[2]],[0,0,0]).map(v=>v/pts.length),vv=per?[C[0]-c[0],C[1]-c[1],C[2]-c[2]]:d;if(nw[0]*vv[0]+nw[1]*vv[1]+nw[2]*vv[2]>1e-6)F.push({pts,nw,cap,ns,k:per?-Math.hypot(...vv):c[0]*d[0]+c[1]*d[1]+c[2]*d[2]})};return F};
   const flush=F=>F.sort((a,b)=>(a.cap?1:0)-(b.cap?1:0)||a.k-b.k).forEach(fc=>{const nl=Math.hypot(...fc.nw)||1,dt=Math.max(0,(fc.nw[0]*lg[0]+fc.nw[1]*lg[1]+fc.nw[2]*lg[2])/nl/ll);
-   o+=`<polygon points="${fc.pts.map(p=>P(...p)).join(' ')}" fill="${sh(r.c,.52+.48*dt)}" stroke="${sh(r.c,.38)}" stroke-width=".5" stroke-linejoin="round"/>`});
+   o+=`<polygon points="${fc.pts.map(p=>P(...p)).join(' ')}" fill="${sh(r.c,.52+.48*dt)}" stroke="${fc.ns?sh(r.c,.52+.48*dt):sh(r.c,.38)}" stroke-width="${fc.ns?.6:.5}" stroke-linejoin="round"/>`});
   const prism=(wa,wb,zl,zh)=>{let pf=[[0,zl]];cos.forEach(c=>arch(c.a,c.w,c.h).forEach(p=>pf.push([p[0],Math.min(Math.max(p[1],zl),zh)])));pf.push([len,zl],[len,zh]);if(Math.abs(zh-(r.z1-r.z0))<1e-6)hls.slice().reverse().forEach(c=>pf.push([c.a+c.w,zh],[c.a+c.w,Math.max(zl,zh-c.h)],[c.a,Math.max(zl,zh-c.h)],[c.a,zh]));pf.push([0,zh]);
    const W=(u,z,w)=>Y?[w,r.y0+u,r.z0+z]:[r.x0+u,w,r.z0+z],F=mkF();
    F.add(pf.map(p=>W(p[0],p[1],wb)),Y?[1,0,0]:[0,1,0],1);F.add(pf.map(p=>W(p[0],p[1],wa)),Y?[-1,0,0]:[0,-1,0],1);
@@ -523,10 +541,17 @@ function iso(m,ox0,oy0,bw,bh,op){op=op||{};const{A,B}=m,H=m.H;if(!(H>0))return''
    cs.forEach((p,i)=>{const e=cs[(i+1)%cs.length],dw=e[0]-p[0],dz=e[1]-p[1],nw=dz,nz=-dw;
     F.add([W(0,p[0],p[1]),W(len,p[0],p[1]),W(len,e[0],e[1]),W(0,e[0],e[1])],Y?[nw,0,nz]:[0,nw,nz])});
    flush(F)};
+  const xprismR=(cs,ua,ub)=>{const W=(u,w,z)=>Y?[w,r.y0+u,r.z0+z]:[r.x0+u,w,r.z0+z],F=mkF();
+   F.add(cs.map(p=>W(ub,p[0],p[1])),Y?[0,1,0]:[1,0,0],1,ub<len-1e-6);F.add(cs.map(p=>W(ua,p[0],p[1])),Y?[0,-1,0]:[-1,0,0],1,ua>1e-6);
+   cs.forEach((p,i)=>{const e=cs[(i+1)%cs.length],dw=e[0]-p[0],dz=e[1]-p[1];if(Math.abs(dw)+Math.abs(dz)<1e-6)return;
+    F.add([W(ua,p[0],p[1]),W(ub,p[0],p[1]),W(ub,e[0],e[1]),W(ua,e[0],e[1])],Y?[dz,0,-dw]:[0,dz,-dw],0,1)});flush(F)};
   const wa0=Y?r.x0:r.y0,wb0=Y?r.x1:r.y1,t=r.z1-r.z0;
   if(gr){const wd=wb0-wa0,g=Math.min(gr.w,wd*.9),dp=Math.min(gr.d,t*.9),l=(wd-g)/2;
    if(!cos.length&&!hls.length)xprism([[wa0,0],[wa0+l,0],[wa0+l,dp],[wa0+l+g,dp],[wa0+l+g,0],[wb0,0],[wb0,t],[wa0,t]]);
    else{const bridge=()=>prism(wa0,wb0,dp,t),legs=()=>{prism(wa0,wa0+l,0,dp);prism(wb0-l,wb0,0,dp)};if(sP<0){bridge();legs()}else{legs();bridge()}}}
+  else if(hc){const st0=Y?r.y0:r.x0,sc=hpSection(hc,wa0,wb0,t),rc=[[wa0,0],[wb0,0],[wb0,t],[wa0,t]],bd=[0].concat(hc.segs.flatMap(g=>[g[0]-st0,g[1]-st0]),[len]),pcs=[];
+   for(let i=0;i+1<bd.length;i++)if(bd[i+1]-bd[i]>1e-6){const u=(bd[i]+bd[i+1])/2,c=Y?[(wa0+wb0)/2,r.y0+u,r.z0+t/2]:[r.x0+u,(wa0+wb0)/2,r.z0+t/2];pcs.push({a:bd[i],b:bd[i+1],cs:i%2?sc:rc,dd:Math.hypot(C[0]-c[0],C[1]-c[1],C[2]-c[2])})}
+   pcs.sort((p,q)=>q.dd-p.dd).forEach(q=>xprismR(q.cs,q.a,q.b))}
   else prism(wa0,wb0,0,t);
   const nz=r.k=='atas'&&sP>0?r.z1:(r.k=='bawah'||r.k=='kunci')&&sP<0?r.z0:null;if(r.nl&&+(S.n3??1))r.nl.forEach(q=>{const vv=[C[0]-q.p[0],C[1]-q.p[1],C[2]-q.p[2]];if(q.n[0]*vv[0]+q.n[1]*vv[1]+q.n[2]*vv[2]>0){const e=P(...q.p).split(',');o+=`<circle cx="${e[0]}" cy="${e[1]}" r="${NR1}" fill="#222"/>`}});
   if(nz!==null&&+(S.n3??1))nailPts(m,r).forEach(p=>{const q=P(p[0],p[1],nz).split(',');o+=`<circle cx="${q[0]}" cy="${q[1]}" r="${NR2}" fill="#222"/>`})
@@ -574,6 +599,7 @@ function sheet(){const m=model(),NL=[],LB={atas:'Papan atas',apit:'Papan apit',b
  if(S.siku&&S.siku.mode&&S.siku.mode!='0'){const sc=m.bx.filter(r=>r.k=='siku'&&r.sk=='v').length;if(sc)rows.push({lab:'Siku besi',val:`${f(+S.siku.pa)} x ${f(+S.siku.pb)} x ${f(+S.siku.w)} cm, tebal ${f(+S.siku.t)} mm = ${sc} pcs`})}
  rows.push({gap:1},{txt:S.nailTxt,b:1});NL.forEach(t=>rows.push({txt:t}));
  {['atas','apit','balok','bawah','kunci'].forEach(k=>{const L=S.L[k];if(L&&L.on&&(+L.kup||0)>0&&!m.dd[k].some(d=>!d))rows.push({txt:`Jarak kupingan ${((L.lbl&&L.lbl.trim())||LB[k]).toLowerCase()} : ${f(+L.kup)} cm`})})}
+ {const hb=m.bx.find(q=>hpCuts(m,q));if(hb){const cu=hpCuts(m,hb),ws=[...new Set(cu.segs.map(g=>f(g[1]-g[0])))].join(' / ');rows.push({txt:`Profil sudut atas papan bawah (${cu.shape} ${f(cu.rad)} cm)`,det:cu},{txt:`pada rongga balok, lebar profil ${ws} cm (${(S.L.bawah.hpMode||'pinggir')=='semua'?'semua papan':'papan pinggir'})`})}}
  if((S.extraOn===undefined||+S.extraOn)&&String(S.extra||'').trim()){rows.push({gap:1});WRPN(S.extra,58).forEach(t=>rows.push({txt:t}))}
  let s=`<svg xmlns="${NS}" viewBox="0 0 800 1130" width="800" height="1130" font-family="Arial,sans-serif"><defs><pattern id="hz" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="#333" stroke-width="1"/></pattern><filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs><rect width="800" height="1130" fill="#fff"/>`;
  const hL=K.logoL?Math.max(30,+K.lhL||64):0,hR=K.logoR?Math.max(30,+K.lhR||64):0,hm=Math.max(54,hL,hR),dy=hm-54,wL=hL*1.7,wR=hR*1.7,kn=String(K.name||''),x0=40+(wL?wL+14:0),x1=760-(wR?wR+14:0),cxh=(x0+x1)/2,kfs=+K.nameSize>0?+K.nameSize:Math.max(12,Math.min(26,Math.floor((x1-x0)/(Math.max(kn.length,1)*.62)))),sfs=+K.subSize>0?+K.subSize:15,hasT=!!String(K.tag||'').trim();
@@ -585,7 +611,7 @@ function sheet(){const m=model(),NL=[],LB={atas:'Papan atas',apit:'Papan apit',b
  s+=`<text x="400" y="${hm+64}" font-size="${+K.titleSize>0?+K.titleSize:24}" font-weight="700" text-anchor="middle" text-decoration="underline">${esc(K.title)}</text><text x="40" y="${hm+96}" font-size="19" font-weight="700">${esc(S.cust)}</text>`;
  const fs=rows.length>14?12:13,lh=fs+5;let yy=172+dy;
  rows.forEach(r=>{if(r.gap){yy+=lh*.55;return}const w=r.b?' font-weight="700"':'';
-  s+=r.lab!==undefined?`<text x="40" y="${yy}" font-size="${fs}"${w}>${esc(r.lab)}</text><text x="146" y="${yy}" font-size="${fs}"${w}>:</text><text x="158" y="${yy}" font-size="${fs}"${w}>${esc(r.val)}</text>`:`<text x="40" y="${yy}" font-size="${fs}"${w}>${esc(r.txt)}</text>`;yy+=lh});
+  s+=r.lab!==undefined?`<text x="40" y="${yy}" font-size="${fs}"${w}>${esc(r.lab)}</text><text x="146" y="${yy}" font-size="${fs}"${w}>:</text><text x="158" y="${yy}" font-size="${fs}"${w}>${esc(r.val)}</text>`:`<text x="40" y="${yy}" font-size="${fs}"${w}>${esc(r.txt)}</text>`;if(r.det)s+=hpDet(r.det,yy);yy+=lh});
  let ny=0;
  if(+S.notesOn){const its=String(S.notes||'').split('\n').map(x=>x.trim()).filter(Boolean);
   if(its.length){const NX=470;s+=`<text x="${NX}" y="${172+dy}" font-size="12" font-weight="700">Catatan :</text>`;ny=172+dy+17;
@@ -626,13 +652,14 @@ function rot(da,de){S.az=((S.az+da)%360+360)%360;S.el=clmp(S.el+de,-85,85);draw(
 function view3(n){Object.assign(S,{atas:{el:85},bawah:{el:-85},depan:{az:0,el:12},samping:{az:90,el:12},awal:{az:45,el:35}}[n]);draw()}
 function togglePv(){FULLV=!FULLV;document.querySelector('.tornwrap').classList.toggle('full',FULLV);draw()}
 function setMode(k){S.mode=k;ui()}
-function umum(){return `<div class="card"><h2>Palet</h2><div class="grid">${SEL('Contoh','onchange="preset(this.value)"','',[['','Pilih contoh…'],['p1','Papan atas 2 ukuran'],['p2','Papan atas 3 ukuran'],['dadu','Balok dadu (pinggir panjang)'],['dadu2','Balok dadu sama panjang'],['coak','Palet coak'],['rapat1','Papan atas pinggir rapat 2 pcs'],['rapat2','Papan atas berpasangan (10 pcs)'],['kuping','Palet kupingan'],['profil','Balok coak profil (alur tali)'],['tali','Balok panjang + lubang tali atas'],['dadu3','Dadu + papan kunci'],['apit2','Dadu apit rapat + balok bersilang + 4 papan kunci'],['apit3','Dadu apit rapat + 6 papan kunci'],['ply1','Plywood + apit + balok + papan bawah'],['ply2','Plywood + balok saja'],['siku1','Siku besi balok panjang (6 siku)'],['siku2','Siku besi balok dadu (8 siku)'],['rapat3','Papan atas 9: pinggir rapat 2, tengah rapat 3'],['reset','Reset']])}${I('Pelanggan','data-p="cust"',S.cust,'type=text')}${I('Lebar palet X (kosong = otomatis)','data-p="A"',S.A||'','type=number step=any placeholder="otomatis"')}${I('Panjang palet Y (kosong = otomatis)','data-p="B"',S.B||'','type=number step=any placeholder="otomatis"')}${I('Jenis paku','data-p="nailTxt"',S.nailTxt,'type=text')}</div><div class="grid"><label class="ck wide ckS"><input type="checkbox" data-p="extraOn" ${S.extraOn===undefined||+S.extraOn?'checked':''}><b>Tampilkan keterangan tambahan</b></label><label class="wide">Keterangan tambahan / custom (opsional, satu baris = satu baris tulisan). Tampil di bawah keterangan paku.<textarea rows="3" data-p="extra" placeholder="mis. Pallet dikemas plastik wrap">${esc(S.extra||'')}</textarea></label></div><small>Ukuran palet dihitung otomatis dari panjang papan dan balok, jadi ukuran berapa pun bisa digambar dengan skala yang sama. Isi lebar/panjang hanya jika ingin menimpa.</small></div>`}
+function umum(){return `<div class="card"><h2>Palet</h2><div class="grid">${SEL('Contoh','onchange="preset(this.value)"','',[['','Pilih contoh…'],['p1','Papan atas 2 ukuran'],['p2','Papan atas 3 ukuran'],['dadu','Balok dadu (pinggir panjang)'],['dadu2','Balok dadu sama panjang'],['coak','Palet coak'],['rapat1','Papan atas pinggir rapat 2 pcs'],['rapat2','Papan atas berpasangan (10 pcs)'],['hp','Papan bawah profil hand pallet'],['kuping','Palet kupingan'],['profil','Balok coak profil (alur tali)'],['tali','Balok panjang + lubang tali atas'],['dadu3','Dadu + papan kunci'],['apit2','Dadu apit rapat + balok bersilang + 4 papan kunci'],['apit3','Dadu apit rapat + 6 papan kunci'],['ply1','Plywood + apit + balok + papan bawah'],['ply2','Plywood + balok saja'],['siku1','Siku besi balok panjang (6 siku)'],['siku2','Siku besi balok dadu (8 siku)'],['rapat3','Papan atas 9: pinggir rapat 2, tengah rapat 3'],['reset','Reset']])}${I('Pelanggan','data-p="cust"',S.cust,'type=text')}${I('Lebar palet X (kosong = otomatis)','data-p="A"',S.A||'','type=number step=any placeholder="otomatis"')}${I('Panjang palet Y (kosong = otomatis)','data-p="B"',S.B||'','type=number step=any placeholder="otomatis"')}${I('Jenis paku','data-p="nailTxt"',S.nailTxt,'type=text')}</div><div class="grid"><label class="ck wide ckS"><input type="checkbox" data-p="extraOn" ${S.extraOn===undefined||+S.extraOn?'checked':''}><b>Tampilkan keterangan tambahan</b></label><label class="wide">Keterangan tambahan / custom (opsional, satu baris = satu baris tulisan). Tampil di bawah keterangan paku.<textarea rows="3" data-p="extra" placeholder="mis. Pallet dikemas plastik wrap">${esc(S.extra||'')}</textarea></label></div><small>Ukuran palet dihitung otomatis dari panjang papan dan balok, jadi ukuran berapa pun bisa digambar dengan skala yang sama. Isi lebar/panjang hanya jika ingin menimpa.</small></div>`}
 function layerCard(k){const L=S.L[k],a=`data-l="${k}"`,A=x=>`${a} data-k="${x}"`,bal=k=='balok',grid=bal&&L.bm=='grid';
  return `<div class="card"><label class="ck"><input type="checkbox" ${A('on')} ${L.on?'checked':''}><b>${NM[k]}</b></label>
  ${L.items.map((it,i)=>{const b=`${a} data-i="${i}"`,B=x=>`${b} data-k="${x}"`;
   return `<div class="grid it">${I((L.items.length>1?'Ukuran '+(i+1):'Ukuran')+(bal?' (L x T x P)':' (tebal x lebar x panjang)'),B('spec'),it.spec,'type=text placeholder="2x10x110"')}${I('Qty (pcs)',B('n'),it.n,'type=number step=any')}${I(grid?'Penempatan (pinggir / tengah / nomor blok)':'Penempatan (nomor ke-)',B('slots'),it.slots,grid?'type=text placeholder="mis. pinggir  atau  1,3,7"':'type=text placeholder="mis. 3,7 (kosong=sisa)"')}<label>Warna<input type="color" ${B('color')} value="${it.color}" style="padding:1px;height:36px"></label>${grid?SEL('Orientasi balok',B('cross'),+(it.cross||0),[[0,'Searah (bawaan)'],[1,'Menyilang']]):''}${L.items.length>1?`<button class="s" onclick="delItem('${k}',${i})">Hapus</button>`:''}</div><small id="chip-${k}-${i}"></small>`}).join('')}
  <small><b>Total: ${L.items.reduce((a,b)=>a+Math.max(0,Math.round(b.n)||0),0)} pcs</b>${L.items.length>1?' (dari '+L.items.length+' ukuran, hapus ukuran yang tidak dipakai)':''}</small>
  <button class="s" onclick="addItem('${k}')">+ Tambah ukuran ${bal?'balok':'papan'}</button>
+ ${k=='bawah'?hpCard():''}
  <details><summary>Atur lanjutan</summary><div class="grid">
  ${grid?'':SEL('Arah panjang',A('along'),L.along,[['X','Searah X'],['Y','Searah Y']].concat(k=='bawah'?[['atas','Searah papan atas'],['apit','Searah papan apit']]:k=='kunci'?[['atas','Searah papan atas'],['apit','Searah papan apit'],['bawah','Searah papan bawah']]:[]))}
  ${I(grid?'Jarak antar kolom X (cm)':'Jarak/rongga (cm)',A('gaps'),L.gaps,'type=text placeholder="kosong=rata, 11=tetap, 34.5,11,34.5"')}
@@ -643,6 +670,9 @@ function layerCard(k){const L=S.L[k],a=`data-l="${k}"`,A=x=>`${a} data-k="${x}"`
  ${bal?'':I('Paku papan pinggir (titik)',A('nailE'),L.nailE)+I('Paku papan lain (titik)',A('nail'),L.nail)+I('Paku khusus: nomor papan (mis. 1,2 atau 1,5,7)',A('nailX'),L.nailX||'','type=text')+I('Paku khusus: jumlah titik',A('nailXn'),L.nailXn??3)+SEL('Posisi paku',A('npat'),L.npat||'lurus',[['lurus','Lurus sejajar'],['miring','Miring (2 titik) / segitiga (3 titik)']])}
  ${bal?SEL('Mode balok',A('bm'),L.bm,[['long','Memanjang'],['grid','Blok dadu (grid)']])+SEL('Urutan angka',A('ord'),L.ord,[['wtl','lebar x tinggi x panjang'],['twl','tinggi x lebar x panjang']])+(grid?SEL('Ikuti papan apit',A('gfollow'),+(L.gfollow??1),[[1,'Ya (posisi & jumlah ikut apit)'],[0,'Tidak (atur manual)']])+SEL('Arah panjang balok',A('galong'),L.galong||'apit',[['apit','Searah papan apit'],['X','Searah X'],['Y','Searah Y']])+I('Jumlah kolom X (jika manual)',A('nx'),L.nx)+I('Jumlah baris Y (jika manual)',A('ny'),L.ny)+SEL('Penomoran / arah pinggir',A('gdir'),L.gdir,[['kolom','Per kolom (X)'],['baris','Per baris (Y)']])+I('Jarak antar baris Y (cm)',A('gy'),L.gy,'type=text'):I('Coak: posisi awal (cm)',A('coak'),L.coak,'type=text placeholder="20,82"')+I('Coak: lebar',A('cw'),L.cw)+I('Coak: tinggi',A('ch'),L.ch)+I('Lubang tali atas balok: jumlah (0 = tidak ada)',A('tn'),L.tn||0)+I('Lubang: lebar (cm)',A('tw'),L.tw??3)+I('Lubang: tinggi/dalam (cm)',A('th'),L.th??1.5)+I('Lubang: jarak antar lubang (cm, kosong = rata)',A('tgap'),L.tgap||'')+I('Lubang: posisi awal manual (cm, koma)',A('tpos'),L.tpos||'','type=text placeholder="mis. 20,50,80"')+SEL('Coak profil (alur tali)',A('gv'),+L.gv||0,[[0,'Tidak'],[1,'Ada']])+I('Alur tali: lebar (cm)',A('gw'),L.gw??2)+I('Alur tali: dalam (cm)',A('gd'),L.gd??1.5)):''}
  </div><small>Blok dadu: qty bisa diubah bebas; kosongkan Penempatan untuk mengisi berurutan, atau isi pinggir / tengah / nomor blok (urut per kolom atau baris); blok yang tidak terisi dikosongkan. Rapat: papan menempel tanpa celah (mis. 2 = berpasangan; pinggir = di kedua ujung; tengah = di tengah). Kuping: balok/papan dipasang masuk sekian cm dari ujung. Penempatan: nomor urut papan dari tepi X/Y awal.</small></details></div>`}
+function hpCard(){const L=S.L.bawah,a=x=>`data-l="bawah" data-k="${x}"`,on=+L.hp;
+ return `<div class="card" style="box-shadow:none;border:2px dashed var(--teal);margin:8px 0"><label class="ck ckS"><input type="checkbox" ${a('hp')} ${on?'checked':''}><b>Profil jalur hand pallet</b> (opsional)</label><small>Sudut atas papan bawah dibuat cekung ke dalam (seperti profil daun pintu) di tengah rongga antar balok, supaya roda hand pallet lancar. Sisi bawah papan tetap utuh kotak. Rongga 40 cm &rarr; profil otomatis 30 cm.</small>
+ ${on?`<div class="grid">${SEL('Papan yang diprofil',a('hpMode'),L.hpMode||'pinggir',[['pinggir','Papan pinggir saja (depan &amp; belakang)'],['semua','Semua papan bawah']])}${SEL('Sisi profil (papan pinggir)',a('hpSide'),L.hpSide||'dua',[['dua','Kedua sudut atas'],['luar','Sudut sisi luar saja']])}${SEL('Bentuk profil',a('hpShape'),(L.hpShape=='cembung'||L.hpShape=='miring')?L.hpShape:'cekung',[['cekung','Cekung ke dalam'],['cembung','Cembung'],['miring','Miring (chamfer)']])}${I('Ukuran profil / radius (cm)',a('hpD'),L.hpD>0?L.hpD:1.5)}${I('Lebar profil (cm), kosong = otomatis (rongga - 10)',a('hpW'),L.hpW||'')}</div>`:''}</div>`}
 function sikuCard(){const q=S.siku,a=x=>`data-sk="${x}"`,on=q.mode&&q.mode!='0';
  return `<div class="card"><h2>Siku besi</h2><div class="grid">${SEL('Model siku',a('mode'),q.mode||'0',[['0','Tidak ada'],['long','Balok panjang (tiap ujung balok)'],['dadu','Balok dadu (pojok depan dan samping)']])}</div>`+(on?`<div class="grid">${I('Panjang atas (cm)',a('pa'),q.pa)}${I('Panjang bawah (cm)',a('pb'),q.pb)}${I('Lebar siku (cm)',a('w'),q.w)}${I('Tebal (mm)',a('t'),q.t)}${I('Paku ke papan (titik)',a('nA'),q.nA)}${I('Paku ke balok (titik)',a('nB'),q.nB)}<label>Warna<input type="color" ${a('color')} value="${q.color||'#c3c8cf'}" style="padding:1px;height:36px"></label></div><details open><summary>Penempatan</summary><div class="grid">`+(q.mode=='long'?`${I('Balok bersiku (nomor, kosong = semua)',a('beams'),q.beams||'','type=text placeholder="mis. 1,3"')}${SEL('Ujung balok',a('ends'),q.ends||'both',[['both','Depan + belakang'],['front','Depan saja'],['back','Belakang saja']])}`:`${[['c0','Kiri-depan'],['c1','Kanan-depan'],['c2','Kiri-belakang'],['c3','Kanan-belakang']].map(([k,t])=>`<label class="ck"><input type="checkbox" ${a(k)} ${+(q[k]??1)?'checked':''}>${t}</label>`).join('')}${SEL('Sisi siku',a('sides'),q.sides||'both',[['both','Depan/belakang + samping'],['y','Depan/belakang saja'],['x','Samping saja']])}`)+`</div></details><small>Siku berbentuk L terbalik: kaki atas menempel di atas papan, kaki bawah menempel di sisi luar balok.</small>`:'')+`</div>`}
 function ttdCard(){const T=S.ttd;return `<div class="card"><label class="ck"><input type="checkbox" data-p="notesOn" ${+S.notesOn?'checked':''}><b>Catatan</b></label><div class="grid"><label class="wide">Satu baris = satu poin (nomor otomatis). Tampil di kanan keterangan palet.<textarea rows="8" data-p="notes">${esc(S.notes)}</textarea></label></div></div>
@@ -685,6 +715,7 @@ function preset(v){if(!v)return;S=fresh();setCur(null);let L=S.L;const c=S.cust;
  if(v=='siku2'){preset('dadu2');S.siku.mode='dadu'}
  if(v=='rapat1'){L.atas.items=[IT('2x10x110',9)];L.atas.grp=2;L.atas.rm='pinggir'}
  if(v=='rapat2'){L.atas.items=[IT('2x10x110',10)];L.atas.grp=2;L.atas.rm='semua'}
+ if(v=='hp'){L.atas.items=[IT('2x10x110',9)];L.balok.items=[IT('5x10x110',3,{color:'#6b4f2a'})];L.bawah.items=[IT('2x10x110',5,{color:'#e6c08f'})];L.bawah.hp=1;L.bawah.hpMode='pinggir';L.bawah.hpD=1.5}
  if(v=='kuping'){L.atas.items=[IT('2x10x110',10)];L.balok.items=[IT('5x10x100',3,{color:'#6b4f2a'})];L.balok.kup=5;L.bawah.items=[IT('2x10x110',3,{color:'#e6c08f'})]}
  if(v=='profil'){L.balok.gv=1;L.balok.gw=2;L.balok.gd=1.5}
  if(v=='coak'){S.A=0;S.B=0;L.balok.items[0].spec='5x9x122';L.balok.coak='20,82';L.atas.items=[IT('2x9.5x100',9)];L.atas.along='X';L.bawah.items=[IT('2x9.5x100',3,{color:'#e6c08f'})]}
@@ -693,7 +724,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.sk!==und
  const v=t.type=='checkbox'?(t.checked?1:0):t.type=='number'?(parseFloat(t.value)||0):t.value;
  if(d.p!==undefined)S[d.p]=['A','B','az','el'].includes(d.p)?+v:v;
  else if(d.i!==undefined)S.L[d.l].items[d.i][d.k]=v;else S.L[d.l][d.k]=v;
- if(d.k=='bm'||d.p=='mode')ui();else draw()});
+ if(d.k=='bm'||d.p=='mode'||d.k=='hp')ui();else draw()});
 function img(cb){const im=new Image(),c=document.createElement('canvas');c.width=1600;c.height=2260;
  im.onload=()=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1600,2260);x.drawImage(im,0,0,1600,2260);cb(c.toDataURL('image/jpeg',.92))};
  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent((()=>{EXP=true;const q=sheet().s;EXP=false;return q})())}
