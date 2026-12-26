@@ -219,7 +219,7 @@ body.ro .paper svg{width:100%;height:auto;max-height:100%;max-width:100%}
 .menu:active{transform:scale(1.03)}
 @media (prefers-reduced-motion:reduce){.menu:hover,.menu:focus-visible,.menu:active,#side .ni:hover,#side .ni:active,#side .ni:focus-visible{animation:none}}
 label.ckS{font-size:13px}label.ckS b{font-size:13px;font-family:inherit;font-weight:600}label.ckS input[type=checkbox]{width:16px;height:16px}
-</style></head><body data-screen="boot"><div class="wrap" id="ed">
+</style><link rel="stylesheet" href="team.css"></head><body data-screen="boot"><div class="wrap" id="ed">
 <header class="card hero edhero"><i class="hl"></i><div class="ht"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span></div><div id="appbar"></div><button class="helpbtn" onclick="showHelp(1)" aria-label="Buka panduan"><span>?</span>Panduan</button></header>
 <div class="layout">
 <section class="left">
@@ -251,6 +251,13 @@ label.ckS{font-size:13px}label.ckS b{font-size:13px;font-family:inherit;font-wei
 <div class="seg" style="padding-top:10px"><button class="tab on" id="fAll" onclick="setFilter(0)">Semua</button><button class="tab" id="fMine" onclick="setFilter(1)">Punya saya</button></div>
 <label class="gsrch">Cari nama drawing atau pembuat<input id="galQ" type="search" placeholder="Ketik untuk mencari…"></label>
 <div id="galList"></div></div></div>
+<div class="tm" id="tm" onclick="if(event.target===this)closeTeam()"><div class="tmp" role="dialog" aria-labelledby="tmTitle">
+<div class="tmh"><h2 id="tmTitle"></h2><button onclick="closeTeam()" aria-label="Tutup">✕</button></div>
+<div id="tmList"></div>
+<div id="tmForm"><div id="tmSug"></div><div class="ln"><button type="button" class="atb" onclick="tmSuggest(true)" aria-label="Tag anggota">@</button><textarea id="tmIn" rows="2" maxlength="2000" placeholder="Tulis pesan… ketik @ untuk memanggil" oninput="tmSuggest()"></textarea><button type="button" id="tmSend" onclick="tmSend()">Kirim</button></div><div id="tmNote"></div></div>
+</div></div>
+<button type="button" id="tmToast" onclick="this.classList.remove('on');openNotif()"></button>
+<script src="team.js"></script>
 <div class="help" id="sig" onclick="if(event.target===this)sigClose()"><div class="pw"><div class="sheet2" role="dialog" aria-label="Tanda tangan">
 <button class="x" onclick="sigClose()" aria-label="Tutup">✕</button><h2>Tanda tangan</h2><p id="sgTitle" style="margin:0"></p>
 <div id="sgDraw"><p class="hint" style="font-size:12px;opacity:.7">Tanda tangan di kotak putih memakai jari atau pena.</p><div class="sgw"><canvas id="sgC"></canvas></div>
@@ -812,13 +819,14 @@ async function doAuth(){
  }catch(e){lgErr(errTxt(e))}
  b.disabled=false}
 async function logout(){try{if(SB)await SB.auth.signOut()}catch(e){}
- ME=null;RO=false;HOME={total:null,mine:null,rec:[],err:''};GAL={items:[],mine:false,q:'',more:false,loading:false,err:''};gid('galQ').value='';setFilterUi();history.replaceState(null,'');scr('login')}
+ teamStop();ME=null;RO=false;HOME={total:null,mine:null,rec:[],err:''};GAL={items:[],mine:false,q:'',more:false,loading:false,err:''};gid('galQ').value='';setFilterUi();history.replaceState(null,'');scr('login')}
 
 /* --- menu awal --- */
 function hasDraft(){try{const j=localStorage.getItem('palet-S2');return !!j&&j!==JSON.stringify(fresh())}catch(e){return false}}
 function renderHome(){if(!ME)return;const nm=esc(ME.name),fn=esc(ME.name.split(' ')[0]);gid('sHome').innerHTML=`<div class="dash">
 <header class="card hero mob"><i class="hl"></i><div class="ht"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span></div><button class="helpbtn" onclick="showHelp(1)" aria-label="Buka panduan"><span>?</span>Panduan</button></header>
 <div class="card chip mob" id="meChip" onclick="openProfile()">${meChip()}</div>
+${tmHomeBtns()}
 <div class="kick">${ico('home','#f2c14e')}<span>Dashboard Tim</span></div>
 <h1 class="hi1">Halo, <mark>${fn}</mark>.</h1>
 <p class="sub">Lihat dan kelola drawing palet kayu seluruh tim.</p>
@@ -833,7 +841,7 @@ ${hasDraft()?`<button class="card menu c big wide" onclick="resumeDraft()">${ico
 <button class="s lo mob" onclick="logout()">Keluar (${nm})</button></div>`;fillHome();loadHome();fillLogo()}
 /* --- masuk ke editor --- */
 function bar(){
- gid('appbar').innerHTML=`<button class="s" onclick="history.back()">← Kembali</button><span class="bt">${RO?`Hanya lihat · dibuat oleh <b>${esc(VM?VM.owner:'')}</b>`:curId?'Mengedit gambar tersimpan':'Gambar baru (belum disimpan)'}</span>`+(!RO&&curId?`<button class="s" onclick="saveDraw(true)">Simpan sebagai baru</button>`:'');
+ gid('appbar').innerHTML=`<button class="s" onclick="history.back()">← Kembali</button><span class="bt">${RO?`Hanya lihat · dibuat oleh <b>${esc(VM?VM.owner:'')}</b>`:curId?'Mengedit gambar tersimpan':'Gambar baru (belum disimpan)'}</span>`+(!RO&&curId?`<button class="s" onclick="saveDraw(true)">Simpan sebagai baru</button>`:'')+tmBarBtns();
  const b=gid('btnSave');if(b)b.textContent=RO?'Salin jadi baru':'Simpan';
  document.body.classList.toggle('ro',RO)}
 function mainBtn(){RO?copyDraw():saveDraw()}
@@ -880,10 +888,12 @@ function queueThumbs(){clearTimeout(thTimer);const ims=[...document.querySelecto
    if(x){const key=x.id+'|'+x.updated_at;let u=TH.get(key);if(u===undefined){u=thumb(x.data);TH.set(key,u)}if(u)im.src=u;im.dataset.ok=1}}
   thTimer=setTimeout(step,0)};
  step()}
-function openDrawing(id){const x=allItems().find(v=>v.id==id);if(!x||!ME)return;const me=x.owner_id==ME.id;
- RO=!me;VM={owner:x.owner_name,name:x.name};
+function openDrawing(id){const x=allItems().find(v=>v.id==id);if(x)openRow(x)}
+function openRow(x){if(!ME)return;const me=x.owner_id==ME.id;
+ RO=!me;VM={id:x.id,owner:x.owner_name,name:x.name};
  S=Object.assign(fresh(),JSON.parse(JSON.stringify(x.data)));fixS();
- setCur(me?x.id:null);TAB='umum';FULLV=false;nav('editor')}
+ setCur(me?x.id:null);TAB='umum';FULLV=false;
+ if(document.body.dataset.screen=='editor'){history.replaceState({n:'editor'},'');showScr('editor')}else nav('editor')}
 async function delCloud(id){if(!confirm('Hapus drawing ini? Tidak bisa dikembalikan.'))return;
  try{const r=await SB.from('drawings').delete().eq('id',id).select('id');if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Drawing tidak ditemukan atau bukan milikmu');
   GAL.items=GAL.items.filter(x=>x.id!=id);if(curId==id)setCur(null);renderGal()}catch(e){alert('Gagal menghapus: '+errTxt(e))}}
@@ -909,6 +919,7 @@ function renderSide(){const s=gid('side');if(!s||!ME)return;const cur=document.b
  const ni=(k,ic,col,t)=>`<button class="ni${act==k?' on':''}" onclick="sideGo('${k}')">${ico(ic,col)}<span>${t}</span></button>`;
  s.innerHTML=`<div class="brand"><i class="hl"></i><div><b>Desain Palet</b><small>CV Mitra Dunia Palletindo</small></div></div>
 <div class="sl">Menu</div>${ni('home','home','#f2c14e','Beranda')}${ni('gallery','grid','#8ecae6','Drawing Tim')}${ni('mine','user','#b7d968','Punya Saya')}${ni('new','pen','#e8695a','Buat Baru')}${hasDraft()?ni('resume','clock','#f2c14e','Lanjutkan'):''}
+<div class="sl">Tim</div><button class="ni" onclick="openChat()">${ico('user','#f2c14e')}<span>Chat Tim</span>${tmBadge('chat')}</button><button class="ni" onclick="openNotif()">${ico('clock','#e8695a')}<span>Notifikasi</span>${tmBadge('notif')}</button>
 <div class="sl">Bantuan</div>${ni('profile','user','#b7d968','Edit Profil')}${ni('help','help','#8ecae6','Panduan')}
 <div class="sp"></div><div class="me" onclick="openProfile()" title="Edit profil">${avHtml()}<div><b>${esc(ME.name)}</b><small>${esc(PROF.jabatan||'Anggota tim')}</small></div></div>${ni('out','out','#e8695a','Keluar')}`;fillLogo()}
 function sideGo(n){const cur=document.body.dataset.screen;
@@ -931,7 +942,7 @@ const initial=()=>esc((ME&&ME.name||'?').trim().charAt(0).toUpperCase());
 const avHtml=()=>PROF.avatar?`<span class="av" style="background-image:url('${PROF.avatar}')"></span>`:`<span class="av">${initial()}</span>`;
 const meChip=()=>`${avHtml()}<div><b>${esc(ME.name)}</b><small>${esc(PROF.jabatan||'Anggota tim')}</small></div><em>Edit profil ›</em>`;
 function refreshMe(){renderSide();const c=gid('meChip');if(c&&ME)c.innerHTML=meChip()}
-async function loadProf(){PROF={jabatan:'',avatar:''};
+async function loadProf(){teamStart();PROF={jabatan:'',avatar:''};
  try{Object.assign(PROF,JSON.parse(localStorage.getItem(pkey())||'{}'))}catch(e){}
  refreshMe();
  if(SB&&ME){try{const r=await SB.from('profiles').select('jabatan,avatar').eq('id',ME.id).maybeSingle();if(r.data){PROF.jabatan=r.data.jabatan||'';PROF.avatar=r.data.avatar||'';refreshMe()}}catch(e){}}}
@@ -1027,7 +1038,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape')sigClose()});
 /* --- start --- */
 (()=>{const go=e=>{if(e.key=='Enter')doAuth()};gid('lgName').addEventListener('keydown',go);gid('lgPass').addEventListener('keydown',go);
  gid('galQ').addEventListener('input',e=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{GAL.q=e.target.value;loadGallery(true)},350)})})();
-if(SB)SB.auth.onAuthStateChange(ev=>{if(ev=='SIGNED_OUT'&&ME){ME=null;RO=false;scr('login')}});
+if(SB)SB.auth.onAuthStateChange(ev=>{if(ev=='SIGNED_OUT'&&ME){teamStop();ME=null;RO=false;scr('login')}});
 (async function boot(){
  setLM('in');
  if(!SB){scr('login');lgErr(/ISI_/.test(SB_URL+SB_KEY)?'Aplikasi belum dihubungkan ke Supabase (isi URL dan key di index.html).':'Gagal memuat layanan login. Cek internet lalu muat ulang.');return}
