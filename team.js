@@ -38,7 +38,9 @@ async function tmRefresh(){
 const tmCount=k=>k=='chat'?TM.chatNew:TM.notifs.filter(x=>!x.read).length;
 const tmBadge=k=>{const n=tmCount(k);return `<i class="tb" data-tb="${k}"${n?'':' hidden'}>${n>99?'99+':n}</i>`};
 function tmBadges(){document.querySelectorAll('[data-tb]').forEach(e=>{const n=tmCount(e.dataset.tb);e.textContent=n>99?'99+':n;e.hidden=!n})}
-const tmHomeBtns=()=>`<div class="tmrow mob"><button class="s" onclick="openChat()">💬 Chat Tim ${tmBadge('chat')}</button><button class="s" onclick="openNotif()">🔔 Notifikasi ${tmBadge('notif')}</button></div>`;
+const tmPill=(fn,k,col,path,label)=>`<button type="button" class="kick mob" onclick="${fn}()"><span class="ti" style="background:${col}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span><span>${label}</span>${tmBadge(k)}</button>`;
+const tmHomeBtns=()=>tmPill('openChat','chat','#8ecae6','<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/>','Chat Tim')
+ +tmPill('openNotif','notif','#b7d968','<path d="M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/>','Notifikasi');
 const tmBarBtns=()=>(tmDocId()?`<button class="s" onclick="openComments()">💬 Komentar</button>`:'')+`<button class="s" onclick="openNotif()" aria-label="Notifikasi">🔔 ${tmBadge('notif')}</button>`;
 
 /* --- panel --- */
