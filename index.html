@@ -826,8 +826,7 @@ function hasDraft(){try{const j=localStorage.getItem('palet-S2');return !!j&&j!=
 function renderHome(){if(!ME)return;const nm=esc(ME.name),fn=esc(ME.name.split(' ')[0]);gid('sHome').innerHTML=`<div class="dash">
 <header class="card hero mob"><i class="hl"></i><div class="ht"><b>Desain Palet Kayu</b><span>CV Mitra Dunia Palletindo</span></div><button class="helpbtn" onclick="showHelp(1)" aria-label="Buka panduan"><span>?</span>Panduan</button></header>
 <div class="card chip mob" id="meChip" onclick="openProfile()">${meChip()}</div>
-${tmHomeBtns()}
-<div class="kick">${ico('home','#f2c14e')}<span>Dashboard Tim</span></div>
+<div class="kickrow"><div class="kick">${ico('home','#f2c14e')}<span>Dashboard Tim</span></div>${tmHomeBtns()}</div>
 <h1 class="hi1">Halo, <mark>${fn}</mark>.</h1>
 <p class="sub">Lihat dan kelola drawing palet kayu seluruh tim.</p>
 <div class="acts">
